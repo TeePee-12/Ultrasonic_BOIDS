@@ -48,8 +48,7 @@ for sensor in sensorConfig:
 
 
 def distance(sensor, filter_distance=200, speed_of_sound_cm_s = 34300):
-    
-    
+
     trigger = sensorConfig[sensor][0]
     echo = sensorConfig[sensor][1]
     
@@ -73,7 +72,7 @@ def distance(sensor, filter_distance=200, speed_of_sound_cm_s = 34300):
     distance = (time_elapsed * speed_of_sound_cm_s) / 2
     return distance
 
-def get_distances(filter_distance=200):
+def get_distances(self):
     dist = {}
     for sensor in sensorConfig:
         dist[sensor] = distance(sensor)
