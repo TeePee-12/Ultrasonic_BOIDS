@@ -61,7 +61,7 @@ class Boid:
         self.neighbors_positions = []
         self.neighbors_velocities = []
 
-        # creat a new object of ultrasonic sensors to avoid environmental obstacles
+        # creat a new object of ultrasonic sensors to detect and avoid environmental obstacles
         self.ultrasonic_sensors = HCSR04_ARRAY.HCSR04_ARRAY()
 
 
@@ -76,15 +76,17 @@ class Boid:
 
         wall_avoidance_force        = wall_avoidance_rule(self)
 
-        # inclusion of the obstacle avoidance routine
-        obstacle_avoidance_force = self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.neighbors_positions)
+        # inclusion of the obstacle avoidance routine, uses the physical sensor array to return a velocity adjustment force
+        # note that the weight is dynamic, not constant. It is determined by the obstacle avoidance algorithm.
+        obstacle_avoidance_force, obstacle_avoidance_weight = (
+            self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.neighbors_positions))
 
         force_x = (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[0]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[0]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[0]           +
                     Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       +
-                    Cons.OBSATACLE_AVOIDANCE_WEIGHT  * obstacle_avoidance_force[0]
+                    obstacle_avoidance_weight  * obstacle_avoidance_force[0]
 
                 )
 
@@ -93,7 +95,7 @@ class Boid:
                     Cons.COHESION_WEIGHT             * cohesion_force[1]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[1]           +
                     Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       +
-                    Cons.OBSATACLE_AVOIDANCE_WEIGHT  * obstacle_avoidance_force[1]
+                    obstacle_avoidance_weight  * obstacle_avoidance_force[1]
                 )
         
 

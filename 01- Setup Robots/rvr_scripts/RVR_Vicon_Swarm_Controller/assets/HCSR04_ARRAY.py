@@ -225,4 +225,4 @@ class HCSR04_ARRAY:
         heading_vector = [math.cos(math.radians(heading_adjustment)),
                           math.sin(math.radians(heading_adjustment))]
 
-        return heading_vector          #, max_weight
+        return heading_vector, max_weight
