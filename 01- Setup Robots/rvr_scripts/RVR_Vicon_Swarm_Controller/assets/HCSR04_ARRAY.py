@@ -72,7 +72,7 @@ class HCSR04_ARRAY:
         self.buffer_zone = Cons.buffer_zone
         self.filter_distance = Cons.filter_distance
         self.neighbor_detection_threshold = Cons.neighbour_detection_threshold
-        self.speed_of_sound_cm_s = Cons.speed_of_sound_cm_s
+        self.speed_of_sound_cm_s = Cons.speed_of_sound*100  # multiply by 100 for cm/s
         self.sensor_angular_range = Cons.sensor_angular_range
         self.detection_angle = Cons.detection_angle
         self.distance_uncertainty = Cons.distance_uncertainty
@@ -193,9 +193,9 @@ class HCSR04_ARRAY:
                 continue
 
             for sensor, distance in distances.items():
-                if (self.sensorConfig[sensor][2] - self.detection_angle) < angle_to_neighbor < (self.sensorConfig[sensor][2] + self.detection_angle) :
+                if (self.sensorConfig[sensor][2] - (0.5*self.detection_angle)) < angle_to_neighbor < (self.sensorConfig[sensor][2] + (0.5*self.detection_angle)):
                     if (distance - self.distance_uncertainty) < distance_to_neighbor < (distance + self.distance_uncertainty):
-                        distances[sensor] = float('inf')  # Set distance to a high value to ignore it
+                        distances[sensor] = self.filter_distance + 1  # Set distance greater than filter threshold so it is ignored
 
         def weight(d):
             if d > self.detection_distance:
