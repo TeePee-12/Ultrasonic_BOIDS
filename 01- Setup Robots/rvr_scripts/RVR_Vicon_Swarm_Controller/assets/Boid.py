@@ -9,6 +9,9 @@ Additionally, it manages the boid's position, heading angle, and other essential
 
 @author    Reda Ghanem
 @version   1.0
+
+Modified from original code to include obstacle avoidance force.
+Using array of 5 HCSR04 sensors and the HCSR04_ARRAY module the calculate the force.
 """
 
 # â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸� #
@@ -20,6 +23,7 @@ import numpy as np                  # for array operations
 from assets import Constants as Cons            # for Constants and Global variables
 from Helper_Functions import *                  # for helper functions ex. normalize_speed_limit ...
 from Boids_Rules import *                       # for swarm rules ex. alignment_rule, cohesion_rule ...
+import HCSR04_ARRAY                             # for obstacle avoidance using ultrasonic sensors
 
 
 # â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸� #
@@ -57,6 +61,9 @@ class Boid:
         self.neighbors_positions = []
         self.neighbors_velocities = []
 
+        # creat a new object of ultrasonic sensors to avoid environmental obstacles
+        self.ultrasonic_sensors = HCSR04_ARRAY.HCSR04_ARRAY()
+
 
 # â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”� #
     # Function to compute next step math
@@ -65,16 +72,19 @@ class Boid:
         # Calculate boid forces
         alignment_force,n_a         = alignment_rule(self, self.neighbors_positions , self.neighbors_velocities)
         cohesion_force ,n_c         = cohesion_rule(self, self.neighbors_positions)
-        separation_force,n_s         = separation_rule(self, self.neighbors_positions)
+        separation_force,n_s        = separation_rule(self, self.neighbors_positions)
 
-        wall_avoidance_force     = wall_avoidance_rule(self)
+        wall_avoidance_force        = wall_avoidance_rule(self)
 
+        # inclusion of the obstacle avoidance routine
+        obstacle_avoidance_force = self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.neighbors_positions)
 
         force_x = (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[0]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[0]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[0]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       +
+                    Cons.OBSATACLE_AVOIDANCE_WEIGHT  * obstacle_avoidance_force[0]
 
                 )
 
@@ -82,7 +92,8 @@ class Boid:
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[1]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[1]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[1]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       +
+                    Cons.OBSATACLE_AVOIDANCE_WEIGHT  * obstacle_avoidance_force[1]
                 )
         
 
