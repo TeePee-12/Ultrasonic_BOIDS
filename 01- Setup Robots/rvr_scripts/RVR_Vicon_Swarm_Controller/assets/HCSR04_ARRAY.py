@@ -67,15 +67,14 @@ class HCSR04_ARRAY:
         filter_distance : int, optional
             The maximum distance for filtering outliers in measurements (default is 200).
         """
-        self.detection_distance = Cons.detection_distance
-        self.detection_exponent = Cons.detection_exponent
-        self.buffer_zone = Cons.buffer_zone
-        self.filter_distance = Cons.filter_distance
-        self.neighbor_detection_threshold = Cons.neighbour_detection_threshold
-        self.speed_of_sound_cm_s = Cons.speed_of_sound*100  # multiply by 100 for cm/s
-        self.sensor_angular_range = Cons.sensor_angular_range
-        self.detection_angle = Cons.detection_angle
-        self.distance_uncertainty = Cons.distance_uncertainty
+        self.detection_distance = Cons.DETECTION_DISTANCE
+        self.detection_exponent = Cons.DETECTION_EXPONENT
+        self.buffer_zone = Cons.BUFFER_ZONE
+        self.filter_distance = Cons.FILTER_DISTANCE
+        self.speed_of_sound_cm_s = Cons.SPEED_OF_SOUND * 100  # multiply by 100 for cm/s
+        self.sensor_angular_range = Cons.SENSOR_ARRAY_ANGULAR_RANGE
+        self.detection_angle = Cons.SENSOR_DETECTION_ANGLE
+        self.distance_uncertainty = Cons.DISTANCE_UNCERTAINTY
 
         self.sensor_setup()
 
@@ -181,8 +180,10 @@ class HCSR04_ARRAY:
 
         # Compare relative positions of neighbours with the sensor readings
         # Avoid false positive obstacle detection of a neighbour
+        # Iterate through all neighbouring boids, determine if each neighbour is within detection range
         for neighbor in neighbour_positions:
             # Calculate relative position, distance, and heading angle in degrees
+            #TODO Confirm distance units of the relative position, adjust to cm as needed
             relative_position = [neighbor[0] - position[0], neighbor[1] - position[1]]
             distance_to_neighbor = math.sqrt(relative_position[0] ** 2 + relative_position[1] ** 2)
             if distance_to_neighbor > self.filter_distance:
@@ -192,6 +193,8 @@ class HCSR04_ARRAY:
             if abs(angle_to_neighbor) > self.sensor_angular_range:
                 continue
 
+            # If neighbour within detection range, determine which sensors have detected it
+            # Change the sensor reading so that it is ignored and weighted as zero when calculating heading adjustment
             for sensor, distance in distances.items():
                 if (self.sensorConfig[sensor][2] - (0.5*self.detection_angle)) < angle_to_neighbor < (self.sensorConfig[sensor][2] + (0.5*self.detection_angle)):
                     if (distance - self.distance_uncertainty) < distance_to_neighbor < (distance + self.distance_uncertainty):

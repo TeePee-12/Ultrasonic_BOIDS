@@ -21,7 +21,15 @@
     "ITERATIONS_PER_SECOND": 100,
     "//Comment_05": "MAX_STOP_TIME in Seconds",
     "MAX_STOP_TIME": 200,
-    "PRINT_CONSOLE_RESULT": false
-
-
+    "PRINT_CONSOLE_RESULT": false,
+    "//Comment_06": "//Ultrasonic Sensor and Obstacle Avoidance Constants below//",
+    "DETECTION_DISTANCE": 150,
+    "DETECTION_EXPONENT": 3,
+    "BUFFER_ZONE": 20,
+    "FILTER_DISTANCE": 200,
+    "SENSOR_ARRAY_ANGULAR_RANGE": 60,
+    "SENSOR_DETECTION_ANGLE": 15,
+    "DISTANCE_UNCERTAINTY": 25,
+    "//Comment_07": "//Speed of sound in air, metres/second//",
+    "SPEED_OF_SOUND": 343
 }
