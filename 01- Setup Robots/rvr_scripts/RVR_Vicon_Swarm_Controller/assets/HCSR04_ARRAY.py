@@ -83,6 +83,7 @@ class HCSR04_ARRAY:
         # Value[1] is the Echo Signal (GPIO IN)
         # Value[2] is the angle from the centre of the robot that the sensor is aimed
         # TODO Confirm correct use of +/- sign on angle within BOID coordinate system
+        # WARNING: GPIO Pin number is not the physical pin number! Check the Raspberry Pi Pin Diagram.
         self.sensorConfig = {"RR": (20, 21, 30),
                              "CR": (19, 26, 15),
                              "C": (5, 6, 0),
