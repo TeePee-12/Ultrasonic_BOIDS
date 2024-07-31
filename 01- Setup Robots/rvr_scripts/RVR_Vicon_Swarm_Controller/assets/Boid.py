@@ -78,15 +78,27 @@ class Boid:
 
         # inclusion of the obstacle avoidance routine, uses the physical sensor array to return a velocity adjustment force
         # note that the weight is dynamic, not constant. It is determined by the obstacle avoidance algorithm.
-        obstacle_avoidance_force, obstacle_avoidance_weight = (
-            self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.neighbors_positions))
+        #obstacle_avoidance_force, obstacle_avoidance_weight = (
+            #self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.velocity, self.neighbors_positions))
+
+        print(f"""
+        Current Pose   : {self.position}
+        Alignment Force: {alignment_force}
+        Cohesion Force: {cohesion_force}
+        Separation Force: {separation_force}
+        Wall Avoidance Force: {wall_avoidance_force}
+        """)
+        
+        #Obstacle Avoidance Force: {obstacle_avoidance_force}
+        #Obstacle Avoidance Weight: {obstacle_avoidance_weight}
+
 
         force_x = (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[0]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[0]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[0]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       +
-                    obstacle_avoidance_weight  * obstacle_avoidance_force[0]
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]
+                    #obstacle_avoidance_weight  * obstacle_avoidance_force[0]
 
                 )
 
@@ -94,14 +106,14 @@ class Boid:
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[1]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[1]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[1]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       +
-                    obstacle_avoidance_weight  * obstacle_avoidance_force[1]
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]
+                    #obstacle_avoidance_weight  * obstacle_avoidance_force[1]
                 )
         
 
         # round values to make numbers same in all OS (Windows, Linux)
         force_x , force_y = [round(v, 5) for v in [force_x, force_y] ]
-        
+
 
         #  Update boid's velocity
         self.delta_x += force_x
@@ -112,6 +124,13 @@ class Boid:
 
         # update boid velocity
         self.velocity   = [self.delta_x, self.delta_y]  # boid velocity as list [delt_x, delt_y]
+
+        print(f"""
+                New Forces x,y    : {(force_x, force_y)}
+                New Delta x,y     : {(self.delta_x, self.delta_y)}
+                New Velocity      : {self.velocity}
+                """)
+
         # ##########################################
         # #         Writing into a File            #
         # #                                        #

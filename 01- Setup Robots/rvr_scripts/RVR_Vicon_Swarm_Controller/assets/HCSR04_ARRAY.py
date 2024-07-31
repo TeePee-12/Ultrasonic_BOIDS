@@ -76,8 +76,6 @@ class HCSR04_ARRAY:
         self.detection_angle = Cons.SENSOR_DETECTION_ANGLE
         self.distance_uncertainty = Cons.DISTANCE_UNCERTAINTY
 
-        self.sensor_setup()
-
         # PIN configuration connecting Ultrasonic Sensors to Raspberry Pi
         # Value[0] is the Trigger Signal (GPIO OUT)
         # Value[1] is the Echo Signal (GPIO IN)
@@ -93,11 +91,13 @@ class HCSR04_ARRAY:
         # Predefined impact of each sensor on heading adjustment
         # Sensor "C" may be multiplied by -1 during heading adjustment calculation as required
         # TODO Confirm correct use of +/- sign on angle within BOID coordinate system
-        self.sensor_heading_impact = {"RR": -30,
-                                      "CR": -60,
-                                      "C": 90,
-                                      "CL": 60,
-                                      "LL": 30}
+        self.sensor_heading_impact = {"RR": +30,
+                                      "CR": +60,
+                                      "C": -90,
+                                      "CL": -60,
+                                      "LL": -30}
+
+        self.sensor_setup()
 
     def sensor_setup(self):
         """
@@ -165,7 +165,7 @@ class HCSR04_ARRAY:
             dist[sensor] = self.distance(sensor)
         return dist
 
-    def calculate_heading_adjustment(self, position, heading, neighbour_positions):
+    def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
         """
         Calculates the heading adjustment based on the sensor measurements.
 
@@ -178,7 +178,6 @@ class HCSR04_ARRAY:
             A tuple containing the heading adjustment and the speed adjustment.
         """
         distances = self.get_distances()  # Retrieve current sensor readings
-
         # Compare relative positions of neighbours with the sensor readings
         # Avoid false positive obstacle detection of a neighbour
         # Iterate through all neighbouring boids, determine if each neighbour is within detection range
@@ -222,8 +221,19 @@ class HCSR04_ARRAY:
         # Calculate heading adjustment as sum of individual sensor adjustments
         heading_adjustment = sum(self.sensor_heading_impact[sensor] * weight for sensor, weight in weights.items())
 
-        # Convert adjustment angle to a vector for use with other Boid forces.
-        heading_vector = [math.cos(math.radians(heading_adjustment)),
-                          math.sin(math.radians(heading_adjustment))]
+        # Convert the current velocity to angle and magnitude
+        mag = math.sqrt(velocity[0] ** 2 + velocity[1] ** 2)
+        hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
 
-        return heading_vector, max_weight
+        new_hdg = math.radians((hdg + heading_adjustment) % 360)
+
+        obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
+
+        # print(f"{'Initial Velocity:':<25} ({velocity[0]:.2f}, {velocity[1]:.2f})")
+        # print(
+        #     f"{'Obstacle Avoidance Force:':<25} ({obstacle_avoidance_force[0]:.2f}, {obstacle_avoidance_force[1]:.2f})")
+        # print(f"{'Initial Heading:':<25} {hdg:.2f} degrees")
+        # print(f"{'Heading Adjustment:':<25} {heading_adjustment:.2f} degrees")
+        # print(f"{'New Heading:':<25} {new_hdg:.2f} degrees")
+
+        return obstacle_avoidance_force, max_weight

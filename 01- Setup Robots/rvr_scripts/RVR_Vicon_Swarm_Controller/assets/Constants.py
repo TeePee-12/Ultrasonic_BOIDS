@@ -4,6 +4,9 @@ Initialization and Configuration
 This section of the code handles the initialization and configuration of various parameters and settings for a simulation environment. 
 It encompasses the loading of configuration data from a JSON file, setting up constants and variables, and preparing the simulation environment.
 
+Updated to include constants for use in the obstacle avoidance algorithm in HCSR04_ARRAY.py
+    updated by Thomas Phelan 30 July 2024
+
 @ author    Reda Ghanem
 @ version   1.0
 """
@@ -34,9 +37,9 @@ from Helper_Functions import *
 with open('inputs_data.json', 'r') as json_file:
     loaded_data = json.load(json_file)  
              
-RVR_name = 'rvr6'
-rvr_ip = '192.168.68.61'
-rvr_ip_list = ["192.168.68.50","192.168.68.57","192.168.68.61","192.168.68.51"]
+RVR_name = 'ULTRA_RVR'
+rvr_ip = '192.168.68.50'
+rvr_ip_list = ["192.168.68.50"]
 RVRId = 2
 RunId = 1
 # Extract the values from the JSON data and store them in variables
@@ -63,7 +66,15 @@ NUM_OF_ROBOTS               = loaded_data['NUM_OF_ROBOTS']                  # Nu
 ITERATIONS_PER_SECOND       = loaded_data['ITERATIONS_PER_SECOND']          # Number of iterations per second
 MAX_STOP_TIME               = loaded_data['MAX_STOP_TIME']                  # Stop simulation after ... sec
 PRINT_CONSOLE_RESULT        = loaded_data["PRINT_CONSOLE_RESULT"]           # print results in console if true
-
+# Obstacle Avoidance Constants
+DETECTION_DISTANCE          = loaded_data["DETECTION_DISTANCE"]             # Limit the detection range of the ultrasinic sensors (cm)
+DETECTION_EXPONENT           = loaded_data["DETECTION_EXPONENT"]             # Exponent of the dynamic weighting function
+BUFFER_ZONE                 = loaded_data["BUFFER_ZONE"]                    # Obstacle avoidance buffer zone / minimum distance to an obstacle (cm)
+FILTER_DISTANCE             = loaded_data["FILTER_DISTANCE"]                # Limit of detection fo sensor - filtering
+SENSOR_ARRAY_ANGULAR_RANGE  = loaded_data["SENSOR_ARRAY_ANGULAR_RANGE"]     # Total absolute angle of detection of the sensor array
+SENSOR_DETECTION_ANGLE      = loaded_data["SENSOR_DETECTION_ANGLE"]         # Angle of detection of an individual sensor
+DISTANCE_UNCERTAINTY        = loaded_data["DISTANCE_UNCERTAINTY"]           # Uncertainty of detection (when comparing to neighbour positions)
+SPEED_OF_SOUND              = loaded_data["SPEED_OF_SOUND"]                 # Speed of sound in air (metres/second)
 # â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”� #
 # Robot body dimensions
 

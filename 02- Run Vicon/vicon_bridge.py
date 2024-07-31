@@ -125,6 +125,6 @@ class ViconBridge:
 
 
 if __name__ == '__main__':
-    robot_names = ['rvr3', 'rvr2'] #, 'rvr4'
+    robot_names = ['ULTRA_RVR'] #, 'rvr4'
     vb = ViconBridge(robot_names)
     vb.run()
