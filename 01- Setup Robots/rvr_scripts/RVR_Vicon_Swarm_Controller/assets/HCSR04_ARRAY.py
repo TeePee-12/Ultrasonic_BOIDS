@@ -67,7 +67,6 @@ class HCSR04_ARRAY:
         filter_distance : int, optional
             The maximum distance for filtering outliers in measurements (default is 200).
         """
-        self.detection_distance = Cons.DETECTION_DISTANCE
         self.detection_exponent = Cons.DETECTION_EXPONENT
         self.buffer_zone = Cons.BUFFER_ZONE
         self.filter_distance = Cons.FILTER_DISTANCE
@@ -96,7 +95,6 @@ class HCSR04_ARRAY:
                                       "C": -90,
                                       "CL": -60,
                                       "LL": -30}
-
         self.sensor_setup()
 
     def sensor_setup(self):
@@ -111,6 +109,7 @@ class HCSR04_ARRAY:
             GPIO.setup(self.sensorConfig[sensor][0], GPIO.OUT)
             # Set all echo signal pins to GPIO.IN
             GPIO.setup(self.sensorConfig[sensor][1], GPIO.IN)
+        print("Sensor Setup")
 
     def distance(self, sensor):
         """
@@ -132,20 +131,29 @@ class HCSR04_ARRAY:
         # Time for sound to travel the specified distance and back
         max_time = (2 * self.filter_distance) / self.speed_of_sound_cm_s
 
-
-        start_time = time.time()
-        stop_time = time.time()
+        # Send trigger signal
         GPIO.output(trigger, True)
         time.sleep(0.00001)
         GPIO.output(trigger, False)
 
-        while GPIO.input(echo) == 0:
+        # Wait for the echo signal
+        start_time = time.time()
+        timeout = start_time + max_time
+
+        while GPIO.input(echo) == 0 and time.time() < timeout:
             start_time = time.time()
 
-        while GPIO.input(echo) == 1:
+        if time.time() >= timeout:
+            return self.filter_distance + 1
+
+        stop_time = time.time()
+        timeout = stop_time + max_time
+
+        while GPIO.input(echo) == 1 and time.time() < timeout:
             stop_time = time.time()
-            if (stop_time - start_time) > max_time:
-                break
+
+        if time.time() >= timeout:
+            return self.filter_distance + 1
 
         time_elapsed = stop_time - start_time
         distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
@@ -163,7 +171,6 @@ class HCSR04_ARRAY:
         dist = {}
         for sensor in self.sensorConfig:
             dist[sensor] = self.distance(sensor)
-        return dist
 
     def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
         """
@@ -178,34 +185,43 @@ class HCSR04_ARRAY:
             A tuple containing the heading adjustment and the speed adjustment.
         """
         distances = self.get_distances()  # Retrieve current sensor readings
+
+        # Precompute constants and reusable values
+        half_detection_angle = 0.5 * self.detection_angle
+        filter_distance_plus_one = self.filter_distance + 1
+        heading_deg = math.degrees(heading)
+        sensor_angular_range_abs = abs(self.sensor_angular_range)
+
         # Compare relative positions of neighbours with the sensor readings
         # Avoid false positive obstacle detection of a neighbour
         # Iterate through all neighbouring boids, determine if each neighbour is within detection range
-        for neighbor in neighbour_positions:
-            # Calculate relative position, distance, and heading angle in degrees
-            #TODO Confirm distance units of the relative position, adjust to cm as needed
-            relative_position = [neighbor[0] - position[0], neighbor[1] - position[1]]
-            distance_to_neighbor = math.sqrt(relative_position[0] ** 2 + relative_position[1] ** 2)
-            if distance_to_neighbor > self.filter_distance:
-                continue
-            angle_to_neighbor = math.degrees(math.atan2(relative_position[1], relative_position[0]))
-            neighbor_angle = ((angle_to_neighbor - math.degrees(heading))+180) % 360 - 180
-            if abs(angle_to_neighbor) > self.sensor_angular_range:
+        relative_positions = [(neighbor[0] - position[0], neighbor[1] - position[1]) for neighbor in
+                              neighbour_positions]
+        distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
+        angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+
+        # Compare relative positions of neighbors with the sensor readings
+        for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
+            if dtn > self.filter_distance:
                 continue
 
-            # If neighbour within detection range, determine which sensors have detected it
-            # Change the sensor reading so that it is ignored and weighted as zero when calculating heading adjustment
+            neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180
+            if abs(neighbor_angle) > sensor_angular_range_abs:
+                continue
+
+            # Determine which sensors have detected the neighbor
             for sensor, distance in distances.items():
-                if (self.sensorConfig[sensor][2] - (0.5*self.detection_angle)) < angle_to_neighbor < (self.sensorConfig[sensor][2] + (0.5*self.detection_angle)):
-                    if (distance - self.distance_uncertainty) < distance_to_neighbor < (distance + self.distance_uncertainty):
-                        distances[sensor] = self.filter_distance + 1  # Set distance greater than filter threshold so it is ignored
+                sensor_angle = self.sensorConfig[sensor][2]
+                if (sensor_angle - half_detection_angle) < neighbor_angle < (sensor_angle + half_detection_angle):
+                    if (distance - self.distance_uncertainty) < dtn < (distance + self.distance_uncertainty):
+                        distances[sensor] = filter_distance_plus_one  # Ignore this sensor reading
 
         def weight(d):
-            if d > self.detection_distance:
+            if d > self.filter_distance:
                 return 0
             else:
-                return min((((self.detection_distance - d) / (
-                        self.detection_distance - self.buffer_zone)) ** self.detection_exponent), 1)
+                return min((((self.filter_distance - d) / (
+                        self.filter_distance - self.buffer_zone)) ** self.detection_exponent), 1)
 
         # Weight each sensor based on proximity of detected obstacle
         weights = {sensor: weight(dist) for sensor, dist in distances.items()}
@@ -221,12 +237,10 @@ class HCSR04_ARRAY:
         # Calculate heading adjustment as sum of individual sensor adjustments
         heading_adjustment = sum(self.sensor_heading_impact[sensor] * weight for sensor, weight in weights.items())
 
-        # Convert the current velocity to angle and magnitude
+        # Add heading adjustment to current velocity vector to return a force
         mag = math.sqrt(velocity[0] ** 2 + velocity[1] ** 2)
         hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
-
         new_hdg = math.radians((hdg + heading_adjustment) % 360)
-
         obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
 
         # print(f"{'Initial Velocity:':<25} ({velocity[0]:.2f}, {velocity[1]:.2f})")

@@ -78,27 +78,17 @@ class Boid:
 
         # inclusion of the obstacle avoidance routine, uses the physical sensor array to return a velocity adjustment force
         # note that the weight is dynamic, not constant. It is determined by the obstacle avoidance algorithm.
-        #obstacle_avoidance_force, obstacle_avoidance_weight = (
-            #self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.velocity, self.neighbors_positions))
+        obstacle_avoidance_force, obstacle_avoidance_weight = (
+            self.ultrasonic_sensors.calculate_heading_adjustment(self.position, self.heading_angle, self.velocity, self.neighbors_positions))
 
-        print(f"""
-        Current Pose   : {self.position}
-        Alignment Force: {alignment_force}
-        Cohesion Force: {cohesion_force}
-        Separation Force: {separation_force}
-        Wall Avoidance Force: {wall_avoidance_force}
-        """)
-        
-        #Obstacle Avoidance Force: {obstacle_avoidance_force}
-        #Obstacle Avoidance Weight: {obstacle_avoidance_weight}
 
 
         force_x = (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[0]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[0]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[0]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]
-                    #obstacle_avoidance_weight  * obstacle_avoidance_force[0]
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       +
+                    obstacle_avoidance_weight  * obstacle_avoidance_force[0]
 
                 )
 
@@ -106,8 +96,8 @@ class Boid:
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[1]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[1]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[1]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]
-                    #obstacle_avoidance_weight  * obstacle_avoidance_force[1]
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       +
+                    obstacle_avoidance_weight  * obstacle_avoidance_force[1]
                 )
         
 
