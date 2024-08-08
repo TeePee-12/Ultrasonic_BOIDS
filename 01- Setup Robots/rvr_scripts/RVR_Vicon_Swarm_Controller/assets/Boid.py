@@ -75,7 +75,6 @@ class Boid:
         separation_force,n_s        = separation_rule(self, self.neighbors_positions)
 
         wall_avoidance_force        = wall_avoidance_rule(self)
-
         # inclusion of the obstacle avoidance routine, uses the physical sensor array to return a velocity adjustment force
         # note that the weight is dynamic, not constant. It is determined by the obstacle avoidance algorithm.
         obstacle_avoidance_force, obstacle_avoidance_weight = (
@@ -114,12 +113,6 @@ class Boid:
 
         # update boid velocity
         self.velocity   = [self.delta_x, self.delta_y]  # boid velocity as list [delt_x, delt_y]
-
-        print(f"""
-                New Forces x,y    : {(force_x, force_y)}
-                New Delta x,y     : {(self.delta_x, self.delta_y)}
-                New Velocity      : {self.velocity}
-                """)
 
         # ##########################################
         # #         Writing into a File            #

@@ -26,10 +26,11 @@
     "DETECTION_DISTANCE": 150,
     "DETECTION_EXPONENT": 3,
     "BUFFER_ZONE": 20,
-    "FILTER_DISTANCE": 100,
+    "FILTER_DISTANCE": 150,
     "SENSOR_ARRAY_ANGULAR_RANGE": 60,
     "SENSOR_DETECTION_ANGLE": 15,
     "DISTANCE_UNCERTAINTY": 25,
     "//Comment_07": "//Speed of sound in air, metres/second//",
-    "SPEED_OF_SOUND": 343
+    "SPEED_OF_SOUND": 343,
+    "SENSOR_MEMORY_SIZE": 50
 }

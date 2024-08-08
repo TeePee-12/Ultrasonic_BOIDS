@@ -16,6 +16,7 @@ Created as part of engineering 4th year thesis project for the UNSW Canberra RAS
 from assets import Constants as Cons            # for Constants and Global variables
 import time
 import math
+from collections import deque
 import RPi.GPIO as GPIO
 
 
@@ -74,6 +75,13 @@ class HCSR04_ARRAY:
         self.sensor_angular_range = Cons.SENSOR_ARRAY_ANGULAR_RANGE
         self.detection_angle = Cons.SENSOR_DETECTION_ANGLE
         self.distance_uncertainty = Cons.DISTANCE_UNCERTAINTY
+        self.sensor_memory_size = Cons.SENSOR_MEMORY_SIZE
+
+        # Boid temporal information
+        self.position = None
+        self.heading = None
+        self.velocity = None
+        self.neighbour_positions = None
 
         # PIN configuration connecting Ultrasonic Sensors to Raspberry Pi
         # Value[0] is the Trigger Signal (GPIO OUT)
@@ -87,6 +95,23 @@ class HCSR04_ARRAY:
                              "CL": (23, 24, -15),
                              "LL": (17, 27, -30)}
 
+        # Accessed to iterate through sensors efficiently
+        self.sensor_keys = list(self.sensorConfig.keys())
+
+        # Sensor memory remembers the previous n nuber of sensor readings to avoid turning into recently passed obstacle
+        self.sensor_memory = {"RR": deque([0] * self.sensor_memory_size),
+                              "CR": deque([0] * self.sensor_memory_size),
+                              "C":  deque([0] * self.sensor_memory_size),
+                              "CL": deque([0] * self.sensor_memory_size),
+                              "LL": deque([0] * self.sensor_memory_size)}
+
+        # This is te actual measurement used by the heading adjustment algorithm
+        self.sensor_measurements = {"RR": 0,
+                                    "CR": 0,
+                                    "C":  0,
+                                    "CL": 0,
+                                    "LL": 0}
+
         # Predefined impact of each sensor on heading adjustment
         # Sensor "C" may be multiplied by -1 during heading adjustment calculation as required
         # TODO Confirm correct use of +/- sign on angle within BOID coordinate system
@@ -95,7 +120,11 @@ class HCSR04_ARRAY:
                                       "C": -90,
                                       "CL": -60,
                                       "LL": -30}
+        
         self.sensor_setup()
+
+        # iterates +1 per sensor reading, allows for sampling individual sensors in sequence
+        self.current_sensor_index = 0
 
     def sensor_setup(self):
         """
@@ -159,18 +188,68 @@ class HCSR04_ARRAY:
         distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
         return distance
 
-    def get_distances(self):
+    def update_sensor_memory(self):
         """
-        Retrieves the distance measurements for all sensors in the array.
+        Updates the sensor array distance readings.
+        Maintains the sensor array distance memory.
 
         Returns:
         -------
         dict
             A dictionary containing the distances measured by each sensor.
         """
-        dist = {}
-        for sensor in self.sensorConfig:
-            dist[sensor] = self.distance(sensor)
+
+        current_sensor = self.sensor_keys[self.current_sensor_index % 5]  # Only measure one sensor at a time
+        self.current_sensor_index += 1 if self.current_sensor_index < 1000000 else 0  # Avoid overflow
+        current_reading = self.distance(current_sensor)  # Get the reading from the sensor
+
+        # Determine if this is an obstacle or neighbour, adjust the sensor reading as appropriate
+        current_reading = self.obstacle_or_neighbour(current_sensor, current_reading)
+
+        self.sensor_memory[current_sensor].appendleft(current_reading)  # Add new reading to the head of the memory queue
+        self.sensor_memory[current_sensor].pop()  # Delete the oldest reading from the memory
+
+    def obstacle_or_neighbour(self, sensor, measurement):
+
+        # Precompute constants and reusable values
+        half_detection_angle = 0.5 * self.detection_angle
+        heading_deg = math.degrees(self.heading)
+        sensor_angular_range_abs = abs(self.sensor_angular_range)
+
+        # Compare relative positions of neighbours with the sensor readings
+        # Avoid false positive obstacle detection of a neighbour
+        # Iterate through all neighbouring boids, determine if each neighbour is within detection range
+        relative_positions = [(neighbor[0] - self.position[0], neighbor[1] - self.position[1]) for neighbor in
+                              self.neighbour_positions]
+        distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
+        angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+
+        # Compare relative positions of neighbors with the sensor readings
+        for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
+            if dtn >= self.filter_distance:
+                continue  # This measurement has no impact above the filter distance
+
+            neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180  # Get relative angle of neighbour
+            sensor_angle = self.sensorConfig[sensor][2]
+
+            # If the neighbouring boid is within the approximate detection arc and distance measurement uncertainty
+            # Then the reading shall be filtered out so it has no impact on heading adjustment
+            if (sensor_angle - half_detection_angle) < neighbor_angle < (sensor_angle + half_detection_angle):
+                if (measurement - self.distance_uncertainty) < dtn < (measurement + self.distance_uncertainty):
+                    measurement = self.filter_distance  # Ignore this sensor reading
+
+        return measurement
+
+    def update_sensor_measurements(self):
+        # The most recent obstacle detection in the sensor memory is used, and scaled up based on how long ago it was seen
+        for sensor in self.sensor_keys:
+            new_measurement = self.filter_distance
+            N = len(self.sensor_memory[sensor])
+            for n in range(N):
+                distance = self.sensor_memory[sensor][n]
+                if distance < self.filter_distance:
+                    new_measurement = distance + ((self.filter_distance - distance) * (n / N))
+            self.sensor_measurements[sensor] = new_measurement
 
     def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
         """
@@ -184,38 +263,19 @@ class HCSR04_ARRAY:
         tuple
             A tuple containing the heading adjustment and the speed adjustment.
         """
-        distances = self.get_distances()  # Retrieve current sensor readings
+        # Update temporal information
+        self.position = position
+        self.heading = heading
+        self.velocity = velocity
+        self.neighbour_positions = neighbour_positions
 
-        # Precompute constants and reusable values
-        half_detection_angle = 0.5 * self.detection_angle
-        filter_distance_plus_one = self.filter_distance + 1
-        heading_deg = math.degrees(heading)
-        sensor_angular_range_abs = abs(self.sensor_angular_range)
+        # First update the sensor memory by taking a new measurement and updating the memory
+        self.update_sensor_memory()
 
-        # Compare relative positions of neighbours with the sensor readings
-        # Avoid false positive obstacle detection of a neighbour
-        # Iterate through all neighbouring boids, determine if each neighbour is within detection range
-        relative_positions = [(neighbor[0] - position[0], neighbor[1] - position[1]) for neighbor in
-                              neighbour_positions]
-        distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
-        angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+        # Then update the sensor measurements which are used by current iteration of heading update
+        self.update_sensor_measurements()
 
-        # Compare relative positions of neighbors with the sensor readings
-        for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
-            if dtn > self.filter_distance:
-                continue
-
-            neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180
-            if abs(neighbor_angle) > sensor_angular_range_abs:
-                continue
-
-            # Determine which sensors have detected the neighbor
-            for sensor, distance in distances.items():
-                sensor_angle = self.sensorConfig[sensor][2]
-                if (sensor_angle - half_detection_angle) < neighbor_angle < (sensor_angle + half_detection_angle):
-                    if (distance - self.distance_uncertainty) < dtn < (distance + self.distance_uncertainty):
-                        distances[sensor] = filter_distance_plus_one  # Ignore this sensor reading
-
+        # Mathematical formula for calculating measurement weights
         def weight(d):
             if d > self.filter_distance:
                 return 0
@@ -224,7 +284,7 @@ class HCSR04_ARRAY:
                         self.filter_distance - self.buffer_zone)) ** self.detection_exponent), 1)
 
         # Weight each sensor based on proximity of detected obstacle
-        weights = {sensor: weight(dist) for sensor, dist in distances.items()}
+        weights = {sensor: weight(dist) for sensor, dist in self.sensor_measurements.items()}
 
         # Find the sensor with the highest weight
         # used for dynamically weighting the obstacle avoidance vector in Boid.py
@@ -242,12 +302,5 @@ class HCSR04_ARRAY:
         hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
         new_hdg = math.radians((hdg + heading_adjustment) % 360)
         obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
-
-        # print(f"{'Initial Velocity:':<25} ({velocity[0]:.2f}, {velocity[1]:.2f})")
-        # print(
-        #     f"{'Obstacle Avoidance Force:':<25} ({obstacle_avoidance_force[0]:.2f}, {obstacle_avoidance_force[1]:.2f})")
-        # print(f"{'Initial Heading:':<25} {hdg:.2f} degrees")
-        # print(f"{'Heading Adjustment:':<25} {heading_adjustment:.2f} degrees")
-        # print(f"{'New Heading:':<25} {new_hdg:.2f} degrees")
 
         return obstacle_avoidance_force, max_weight

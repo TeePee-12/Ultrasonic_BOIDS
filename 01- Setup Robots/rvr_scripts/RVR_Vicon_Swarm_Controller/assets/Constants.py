@@ -75,6 +75,7 @@ SENSOR_ARRAY_ANGULAR_RANGE  = loaded_data["SENSOR_ARRAY_ANGULAR_RANGE"]     # To
 SENSOR_DETECTION_ANGLE      = loaded_data["SENSOR_DETECTION_ANGLE"]         # Angle of detection of an individual sensor
 DISTANCE_UNCERTAINTY        = loaded_data["DISTANCE_UNCERTAINTY"]           # Uncertainty of detection (when comparing to neighbour positions)
 SPEED_OF_SOUND              = loaded_data["SPEED_OF_SOUND"]                 # Speed of sound in air (metres/second)
+SENSOR_MEMORY_SIZE          = loaded_data["SENSOR_MEMORY_SIZE"]             # Number of past samples to keep per sensor
 # â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”�â”� #
 # Robot body dimensions
 
