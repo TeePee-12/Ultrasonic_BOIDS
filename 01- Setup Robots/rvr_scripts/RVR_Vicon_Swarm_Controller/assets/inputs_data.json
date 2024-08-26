@@ -32,5 +32,5 @@
     "DISTANCE_UNCERTAINTY": 25,
     "//Comment_07": "//Speed of sound in air, metres/second//",
     "SPEED_OF_SOUND": 343,
-    "SENSOR_MEMORY_SIZE": 50
+    "SENSOR_MEMORY_SIZE": 5
 }

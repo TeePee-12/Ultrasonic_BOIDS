@@ -83,21 +83,24 @@ class Boid:
 
 
         force_x = (
+                  ((1 - obstacle_avoidance_weight) * (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[0]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[0]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[0]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0]       +
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[0])
+                  )                                                                 +
                     obstacle_avoidance_weight  * obstacle_avoidance_force[0]
-
-                )
+                  )
 
         force_y = (
+                  ((1 - obstacle_avoidance_weight) * (
                     Cons.ALIGNMENT_WEIGHT            * alignment_force[1]            +
                     Cons.COHESION_WEIGHT             * cohesion_force[1]             +
                     Cons.SEPARATION_WEIGHT           * separation_force[1]           +
-                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1]       +
+                    Cons.WALL_AVOIDANCE_WEIGHT       * wall_avoidance_force[1])
+                  )                                                                  +
                     obstacle_avoidance_weight  * obstacle_avoidance_force[1]
-                )
+                  )
         
 
         # round values to make numbers same in all OS (Windows, Linux)

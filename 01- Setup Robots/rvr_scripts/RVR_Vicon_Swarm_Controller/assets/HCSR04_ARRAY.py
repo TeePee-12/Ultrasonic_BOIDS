@@ -13,7 +13,7 @@ Created on Tue Mar 19 13:08:53 2024
 @author: Thomas Phelan z5349517
 Created as part of engineering 4th year thesis project for the UNSW Canberra RAS Department.
 """
-from assets import Constants as Cons            # for Constants and Global variables
+from assets import Constants as Cons  # for Constants and Global variables
 import time
 import math
 from collections import deque
@@ -101,16 +101,9 @@ class HCSR04_ARRAY:
         # Sensor memory remembers the previous n nuber of sensor readings to avoid turning into recently passed obstacle
         self.sensor_memory = {"RR": deque([0] * self.sensor_memory_size),
                               "CR": deque([0] * self.sensor_memory_size),
-                              "C":  deque([0] * self.sensor_memory_size),
+                              "C": deque([0] * self.sensor_memory_size),
                               "CL": deque([0] * self.sensor_memory_size),
                               "LL": deque([0] * self.sensor_memory_size)}
-
-        # This is te actual measurement used by the heading adjustment algorithm
-        self.sensor_measurements = {"RR": 0,
-                                    "CR": 0,
-                                    "C":  0,
-                                    "CL": 0,
-                                    "LL": 0}
 
         # Predefined impact of each sensor on heading adjustment
         # Sensor "C" may be multiplied by -1 during heading adjustment calculation as required
@@ -120,7 +113,7 @@ class HCSR04_ARRAY:
                                       "C": -90,
                                       "CL": -60,
                                       "LL": -30}
-        
+
         self.sensor_setup()
 
         # iterates +1 per sensor reading, allows for sampling individual sensors in sequence
@@ -138,7 +131,6 @@ class HCSR04_ARRAY:
             GPIO.setup(self.sensorConfig[sensor][0], GPIO.OUT)
             # Set all echo signal pins to GPIO.IN
             GPIO.setup(self.sensorConfig[sensor][1], GPIO.IN)
-        print("Sensor Setup")
 
     def distance(self, sensor):
         """
@@ -188,27 +180,6 @@ class HCSR04_ARRAY:
         distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
         return distance
 
-    def update_sensor_memory(self):
-        """
-        Updates the sensor array distance readings.
-        Maintains the sensor array distance memory.
-
-        Returns:
-        -------
-        dict
-            A dictionary containing the distances measured by each sensor.
-        """
-
-        current_sensor = self.sensor_keys[self.current_sensor_index % 5]  # Only measure one sensor at a time
-        self.current_sensor_index += 1 if self.current_sensor_index < 1000000 else 0  # Avoid overflow
-        current_reading = self.distance(current_sensor)  # Get the reading from the sensor
-
-        # Determine if this is an obstacle or neighbour, adjust the sensor reading as appropriate
-        current_reading = self.obstacle_or_neighbour(current_sensor, current_reading)
-
-        self.sensor_memory[current_sensor].appendleft(current_reading)  # Add new reading to the head of the memory queue
-        self.sensor_memory[current_sensor].pop()  # Delete the oldest reading from the memory
-
     def obstacle_or_neighbour(self, sensor, measurement):
 
         # Precompute constants and reusable values
@@ -240,16 +211,58 @@ class HCSR04_ARRAY:
 
         return measurement
 
-    def update_sensor_measurements(self):
-        # The most recent obstacle detection in the sensor memory is used, and scaled up based on how long ago it was seen
-        for sensor in self.sensor_keys:
-            new_measurement = self.filter_distance
+    def calculate_sensor_weight(self, d):
+        if d > self.filter_distance:
+            return 0
+        else:
+            return min((((self.filter_distance - d) / (
+                    self.filter_distance - self.buffer_zone)) ** self.detection_exponent), 1)
+
+    def update_sensor_memory(self):
+        """
+        Updates the sensor array distance readings.
+        Maintains the sensor array distance memory.
+
+        Returns:
+        -------
+        dict
+            A dictionary containing the distances measured by each sensor.
+        """
+
+        current_sensor_a = (self.sensor_keys[self.current_sensor_index % 5])
+        current_sensor_b = (self.sensor_keys[(self.current_sensor_index + 2) % 5])
+        self.current_sensor_index += 1 if self.current_sensor_index < 1000000 else 0  # Avoid overflow
+
+        current_reading_a = self.distance(current_sensor_a)  # Get the reading from the sensor
+        # Determine if this is an obstacle or neighbour, adjust the sensor reading as appropriate
+        current_reading_a = self.obstacle_or_neighbour(current_sensor_a, current_reading_a)
+        current_reading_weight_a = self.calculate_sensor_weight(current_reading_a)
+        self.sensor_memory[current_sensor_a].appendleft(current_reading_weight_a)  # Add new reading to the head of the memory queue
+        self.sensor_memory[current_sensor_a].pop()  # Delete the oldest reading from the memory
+
+        current_reading_b = self.distance(current_sensor_b)  # Get the reading from the sensor
+        # Determine if this is an obstacle or neighbour, adjust the sensor reading as appropriate
+        current_reading_b = self.obstacle_or_neighbour(current_sensor_b, current_reading_b)
+        current_reading_weight_b = self.calculate_sensor_weight(current_reading_b)
+        self.sensor_memory[current_sensor_b].appendleft(
+            current_reading_weight_b)  # Add new reading to the head of the memory queue
+        self.sensor_memory[current_sensor_b].pop()  # Delete the oldest reading from the memory
+
+    def get_sensor_weights(self):
+        # Here the sensor memory is queried for the most recent non-zero weight, which is used and scaled down inversely to its age
+        sensor_weights = {"RR": 0,
+                          "CR": 0,
+                          "C": 0,
+                          "CL": 0,
+                          "LL": 0}
+        for sensor in self.sensorConfig.keys():
             N = len(self.sensor_memory[sensor])
             for n in range(N):
-                distance = self.sensor_memory[sensor][n]
-                if distance < self.filter_distance:
-                    new_measurement = distance + ((self.filter_distance - distance) * (n / N))
-            self.sensor_measurements[sensor] = new_measurement
+                weight = self.sensor_memory[sensor][n]
+                if weight > 0:
+                    sensor_weights[sensor] = weight * (1 - ((n / N) ** 4))
+                    break
+        return sensor_weights
 
     def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
         """
@@ -272,19 +285,8 @@ class HCSR04_ARRAY:
         # First update the sensor memory by taking a new measurement and updating the memory
         self.update_sensor_memory()
 
-        # Then update the sensor measurements which are used by current iteration of heading update
-        self.update_sensor_measurements()
-
-        # Mathematical formula for calculating measurement weights
-        def weight(d):
-            if d > self.filter_distance:
-                return 0
-            else:
-                return min((((self.filter_distance - d) / (
-                        self.filter_distance - self.buffer_zone)) ** self.detection_exponent), 1)
-
         # Weight each sensor based on proximity of detected obstacle
-        weights = {sensor: weight(dist) for sensor, dist in self.sensor_measurements.items()}
+        weights = self.get_sensor_weights()
 
         # Find the sensor with the highest weight
         # used for dynamically weighting the obstacle avoidance vector in Boid.py
