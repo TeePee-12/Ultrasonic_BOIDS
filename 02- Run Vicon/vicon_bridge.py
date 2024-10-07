@@ -25,7 +25,7 @@ class ViconBridge:
     vicon_sr = 100  # vicon sampling rate per second
     vicon_x = None
     vicon_y = None
-    vicon_server_ip = '192.168.68.54'
+    vicon_server_ip = '192.168.1.10'
     vicon_server_port = '801'
 
     def __init__(self, robot_names):
@@ -125,6 +125,6 @@ class ViconBridge:
 
 
 if __name__ == '__main__':
-    robot_names = ['ULTRA_RVR'] #, 'rvr4'
+    robot_names = ['GREEN', 'BLONDE', 'RED', 'BLUE', 'PINK'] #, 'rvr4'
     vb = ViconBridge(robot_names)
     vb.run()

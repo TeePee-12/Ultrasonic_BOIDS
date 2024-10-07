@@ -12,6 +12,10 @@ Additionally, it manages the boid's position, heading angle, and other essential
 
 Modified from original code to include obstacle avoidance force.
 Using array of 5 HCSR04 sensors and the HCSR04_ARRAY module the calculate the force.
+Updated Boid.py file runs the extended Boid algorithm with obstacle avoidance.
+Tunable parameters of the obstacle avoidance are set in Constants.py and inputs_data.json
+@author    Thomas Phelan
+@version   2.0
 """
 
 # â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸�â¤µï¸� #
@@ -61,7 +65,9 @@ class Boid:
         self.neighbors_positions = []
         self.neighbors_velocities = []
 
-        # creat a new object of ultrasonic sensors to detect and avoid environmental obstacles
+        # Creat a new object of ultrasonic sensors to detect and avoid environmental obstacles
+        # Obstacle avoidance rule functions are handled within this class
+        # Tunable parameters and constants come from Constants.py, and inputs_data.json
         self.ultrasonic_sensors = HCSR04_ARRAY.HCSR04_ARRAY()
 
 
