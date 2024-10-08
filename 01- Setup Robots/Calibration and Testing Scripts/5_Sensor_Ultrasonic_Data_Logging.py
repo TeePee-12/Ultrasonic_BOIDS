@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Apr  9 11:58:03 2024
+This script is used to calibrate and gather data on the 5 sensor array.
+It is provided in this context to troubleshoot problems with the swarming or obstacle avoiding.
+
+A common fault with the hardware setup was for a sensor to become disconnected or fail,
+this script can be used to detect a faulty sensor - if polling a sensor results in infinite hanging, this indicates
+either a disconnected or faulty sensor to investigate.
+The printed logs can also be used to identify any sensor returning inaccurate readings.
 
 @author: Thomas
 """
@@ -47,7 +53,9 @@ def distance(sensor):
 def get_distances():
     dist = {}
     for sensor in sensorConfig:
+        print(f'Polling {sensor}')
         dist[sensor] = distance(sensor)
+        print(f'Polling {sensor} Success')
     return dist
      
 

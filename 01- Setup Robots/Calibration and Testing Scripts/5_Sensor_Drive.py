@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Mar 19 13:08:53 2024
+This is a stripped back / prototype version of the final HCSR04_ARRAY code.
+It is a proof of concept of the stand-alone obstacle avoidance algorithm.
+The flow of the algorith and methods used are not particularly representative
+of the final HCSR04_ARRAY code. This code is to be used as a testbed and for troubleshooting.
+This code will run alone without the boid algorithm, to allow for troubleshooting and testing new
+obstacle avoidance parameters in isolation.
 
 @author: Thomas
 """
