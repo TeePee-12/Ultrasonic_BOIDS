@@ -105,7 +105,7 @@ def wall_avoidance_rule(self):
 
     TURN_FACTOR = 1.5 * Cons.WALL_AVOIDANCE_WEIGHT  # We want our boid to turn-around at an organic-looking turn radius
 
-    if self.x < 0 + Cons.WALL_AVOIDANCE_RANGE:         
+    if self.x < -1.0 + Cons.WALL_AVOIDANCE_RANGE:
         wall_avoidance_vector[0] += TURN_FACTOR             
 
     elif self.x > Cons.ARENA_WIDTH - Cons.WALL_AVOIDANCE_RANGE:      
@@ -114,7 +114,7 @@ def wall_avoidance_rule(self):
     if self.y > Cons.ARENA_LENGTH - Cons.WALL_AVOIDANCE_RANGE:     
         wall_avoidance_vector[1] -= TURN_FACTOR             
 
-    elif self.y < 0 + Cons.WALL_AVOIDANCE_RANGE:        
+    elif self.y < -1.0 + Cons.WALL_AVOIDANCE_RANGE:
         wall_avoidance_vector[1] += TURN_FACTOR             
 
     if wall_avoidance_vector != [0,0]:
