@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.10.0" />
+<title>HCSR04_ARRAY API documentation</title>
+<meta name="description" content="HCSR04_ARRAY
+This module is to be used in conjunction with the RVR swarming Boids code &#39;boid.py&#39;.
+This class handles the array of 5 ultrasonic sensors …" />
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/sanitize.min.css" integrity="sha256-PK9q560IAAa6WVRRh76LtCaI8pjTJ2z11v0miyNNjrs=" crossorigin>
+<link rel="preload stylesheet" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/10up-sanitize.css/11.0.1/typography.min.css" integrity="sha256-7l/o7C8jubJiy74VsKTidCy1yBkRtiUGbVkYBylBqUg=" crossorigin>
+<link rel="stylesheet preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/styles/github.min.css" crossorigin>
+<style>:root{--highlight-color:#fe9}.flex{display:flex !important}body{line-height:1.5em}#content{padding:20px}#sidebar{padding:30px;overflow:hidden}#sidebar > *:last-child{margin-bottom:2cm}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #ddd;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}h1:target,h2:target,h3:target,h4:target,h5:target,h6:target{background:var(--highlight-color);padding:.2em 0}a{color:#058;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#e82}.title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#900}pre code{background:#f8f8f8;font-size:.8em;line-height:1.4em}code{background:#f2f2f1;padding:1px 4px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#f8f8f8;border:0;border-top:1px solid #ccc;border-bottom:1px solid #ccc;margin:1em 0;padding:1ex}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index h3{border-bottom:1px solid #ddd}#index ul{padding:0}#index h4{margin-top:.6em;font-weight:bold}@media (min-width:200ex){#index .two-column{column-count:2}}@media (min-width:300ex){#index .two-column{column-count:3}}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 3em}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#eee;font-weight:bold;font-size:.85em;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#e0e0e0}dt:target .name{background:var(--highlight-color)}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#999;border-left:5px solid #eee;padding-left:1em}.inheritance em{font-style:normal;font-weight:bold}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{font-size:12px;overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1em}img{max-width:100%}td{padding:0 .5em}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition-title{font-weight:bold}.admonition.note,.admonition.info,.admonition.important{background:#aef}.admonition.todo,.admonition.versionadded,.admonition.tip,.admonition.hint{background:#dfd}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#fd4}.admonition.error,.admonition.danger,.admonition.caution{background:lightpink}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%;height:100vh;overflow:auto;position:sticky;top:0}#content{width:70%;max-width:100ch;padding:3em 4em;border-left:1px solid #ddd}pre code{font-size:1em}.item .name{font-size:1em}main{display:flex;flex-direction:row-reverse;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #999;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.1.1/highlight.min.js" integrity="sha256-Uv3H6lx7dJmRfRvH8TH6kJD1TSK1aFcwgx+mdg3epi8=" crossorigin></script>
+<script>window.addEventListener('DOMContentLoaded', () => hljs.initHighlighting())</script>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>HCSR04_ARRAY</code></h1>
+</header>
+<section id="section-intro">
+<p>HCSR04_ARRAY
+This module is to be used in conjunction with the RVR swarming Boids code 'boid.py'.
+This class handles the array of 5 ultrasonic sensors.</p>
+<p>This class initialises an object that manages the 5 sensor array.</p>
+<p>A new HCSR04_ARRAY object is created for each Boid within boid.py.
+The calculate_heading_adjustment function should be called within Boid.py.
+The resultant heading adjustment and weight is summed with the other Boid rules in boid.py.</p>
+<p>Created on Tue Mar 19 13:08:53 2024</p>
+<p>@author: Thomas Phelan z5349517
+Created as part of engineering 4th year thesis project for the UNSW Canberra RAS Department.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python"># -*- coding: utf-8 -*-
+&#34;&#34;&#34;
+HCSR04_ARRAY
+This module is to be used in conjunction with the RVR swarming Boids code &#39;boid.py&#39;.
+This class handles the array of 5 ultrasonic sensors.
+
+This class initialises an object that manages the 5 sensor array.
+
+A new HCSR04_ARRAY object is created for each Boid within boid.py.
+The calculate_heading_adjustment function should be called within Boid.py.
+The resultant heading adjustment and weight is summed with the other Boid rules in boid.py.
+
+Created on Tue Mar 19 13:08:53 2024
+
+@author: Thomas Phelan z5349517
+Created as part of engineering 4th year thesis project for the UNSW Canberra RAS Department.
+&#34;&#34;&#34;
+import Constants as Cons  # for Constants and Global variables
+import time
+import math
+from collections import deque
+# import RPi.GPIO as GPIO  # Commented out for documentation generation purposes
+
+
+class HCSR04_ARRAY:
+    &#34;&#34;&#34;
+    A class to manage an array of 5 HCSR04 ultrasonic sensors.
+
+    Attributes
+    ----------
+    detection_exponent : int
+        Tunable Constant - The exponent used in the weight calculation for distance.
+    buffer_zone : int
+        Tunable Constant - The buffer zone distance within which full weight is applied.
+    filter_distance : int
+        Tunable Constant - The maximum distance for filtering outliers in measurements. Recommend no greater than 150cm.
+        Higher values will degrade system performance
+    speed_of_sound_cm_s : float
+        Fixed Constant - Speed of sound in cm/s, used to calculate distance from time measurements.
+    sensor_memory_size : int
+        Tunable Constant - Size of the deque memory for each sensor to store recent sensor readings. Recommend 2-5.
+        Larger values way degrade system performance, lower values may cause collisions.
+    position : tuple or None
+        The current position of the boid (x, y), initialized as None.
+    heading : float or None
+        The current heading of the boid in radians, initialized as None.
+    velocity : tuple or None
+        The current velocity of the boid (vx, vy), initialized as None.
+    neighbour_positions : list or None
+        A list of neighboring boid positions, initialized as None.
+    sensorConfig : dict
+        Constant - Hard Coded - Configuration of the sensors, including GPIO pins and angles.
+    sensor_keys : list
+        Constant - Hard Coded - List of sensor identifiers (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+    sensor_memory : dict
+        Dictionary containing deque objects for each sensor to store recent sensor readings.
+    sensor_heading_impact : dict
+        Constant - Hard Coded - Dictionary of heading impact values for each sensor, which influence the heading adjustment.
+    current_sensor_index : int
+        Index to cycle through the sensors for reading distances.
+
+    Methods
+    -------
+    __init__(self):
+        Initializes the sensor array with default parameters and sets up the GPIO pins.
+    sensor_setup(self):
+        Configures the GPIO pins for all sensors in the array.
+    distance(self, sensor):
+        Takes a measurement from a given sensor.
+    obstacle_or_neighbour(self, sensor, measurement):
+        Determines whether a given sensor measurement corresponds to an obstacle or a neighboring boid.
+    calculate_sensor_weight(self, d):
+        Calculates the dynamic weight for a sensor reading based on its distance measurement.
+    update_sensor_memory(self):
+        Updates the memory of sensor readings.
+    get_sensor_weights(self):
+        Retrieves the most recent weights for each sensor from memory.
+    calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+        Calculates the heading adjustment based on sensor data and boid movement dynamics.
+    &#34;&#34;&#34;
+
+    def __init__(self):
+        &#34;&#34;&#34;
+        Initializes the HCSR04_ARRAY with the given detection parameters and sets up sensors.
+        Tunable obstacle avoidance parameters are drawn from inputs_data.json, and handled with Constants.py
+        &#34;&#34;&#34;
+
+        # Tunable parameters and constants from inputs_data.json
+        self.detection_exponent = Cons.DETECTION_EXPONENT
+        self.buffer_zone = Cons.BUFFER_ZONE
+        self.filter_distance = Cons.FILTER_DISTANCE
+        self.speed_of_sound_cm_s = Cons.SPEED_OF_SOUND * 100  # cm/s
+        self.sensor_memory_size = Cons.SENSOR_MEMORY_SIZE
+
+        # Boid temporal information, updated at each time step with swarm data
+        self.position = None
+        self.heading = None
+        self.velocity = None
+        self.neighbour_positions = None
+
+        # Sensor configuration - hard coded data representing hardware configuration for each sensor
+        # [0] is trigger GPIO connection pin
+        # [1] is the echo GPIO connection pin
+        # [2] is the physical direction the sensor faces relative to robot heading
+        self.sensorConfig = {&#34;RR&#34;: (20, 21, 30),
+                             &#34;CR&#34;: (19, 26, 15),
+                             &#34;C&#34;: (5, 6, 0),
+                             &#34;CL&#34;: (23, 24, -15),
+                             &#34;LL&#34;: (17, 27, -30)}
+
+        self.sensor_keys = list(self.sensorConfig.keys())
+
+        # Sensor memory for past readings
+        self.sensor_memory = {key: deque([0] * self.sensor_memory_size) for key in self.sensorConfig.keys()}
+
+        # Sensor heading impact factors
+        self.sensor_heading_impact = {&#34;RR&#34;: +30,
+                                      &#34;CR&#34;: +60,
+                                      &#34;C&#34;: -90,
+                                      &#34;CL&#34;: -60,
+                                      &#34;LL&#34;: -30}
+
+        # Called once at initialisation to set all the sensor GPIO connections once
+        self.sensor_setup()
+
+        # This will increase by 1 at each time step
+        self.current_sensor_index = 0
+
+    def sensor_setup(self):
+        &#34;&#34;&#34;
+        Configures the GPIO pins for all sensors in the array.
+
+        Sets each trigger pin as GPIO.OUT and each echo pin as GPIO.IN.
+        &#34;&#34;&#34;
+        GPIO.setmode(GPIO.BCM)
+        for sensor in self.sensorConfig:
+            GPIO.setup(self.sensorConfig[sensor][0], GPIO.OUT)
+            GPIO.setup(self.sensorConfig[sensor][1], GPIO.IN)
+
+    def distance(self, sensor):
+        &#34;&#34;&#34;
+        Measures the distance to an obstacle for a given sensor.
+        Uses filter distance to set a maximum polling time before returning the filter distance.
+
+        Parameters
+        ----------
+        sensor : str
+            The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+
+        Returns
+        -------
+        float
+            The measured distance to the obstacle in centimeters.
+        &#34;&#34;&#34;
+        trigger = self.sensorConfig[sensor][0]
+        echo = self.sensorConfig[sensor][1]
+
+        # Filtering measurement distance
+        max_time = (2 * self.filter_distance) / self.speed_of_sound_cm_s
+
+        GPIO.output(trigger, True)
+        time.sleep(0.00001)
+        GPIO.output(trigger, False)
+
+        start_time = time.time()
+        timeout = start_time + max_time
+
+        while GPIO.input(echo) == 0 and time.time() &lt; timeout:
+            start_time = time.time()
+
+        # Will break out and return the filter distance if timeout is hit
+        if time.time() &gt;= timeout:
+            return self.filter_distance + 1
+
+        stop_time = time.time()
+        timeout = stop_time + max_time
+
+        while GPIO.input(echo) == 1 and time.time() &lt; timeout:
+            stop_time = time.time()
+
+        if time.time() &gt;= timeout:
+            return self.filter_distance + 1
+
+        time_elapsed = stop_time - start_time
+        distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
+        return distance
+
+    def obstacle_or_neighbour(self, sensor, measurement):
+        &#34;&#34;&#34;
+        Determines whether the measured object is an obstacle or a neighboring boid.
+        Will return the same measurement if there are no neighbouring boids where the obstacle has been detected.
+        Will return the maximum filter distance if the measurement has detected a neighbouring boid.
+
+        Parameters
+        ----------
+        sensor : str
+            The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+        measurement : float
+            The measured distance to the object.
+
+        Returns
+        -------
+        float
+            Measured Obstacle distance, or maximum filter distance if a neighbour is detected
+        &#34;&#34;&#34;
+
+        half_detection_angle = 0.5 * Cons.SENSOR_DETECTION_ANGLE
+        heading_deg = math.degrees(self.heading)
+
+        # Calculate relative angle and distance of neighbouring boids in the swarm
+        relative_positions = [(neighbor[0] - self.position[0], neighbor[1] - self.position[1]) for neighbor in
+                              self.neighbour_positions]
+        distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
+        angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+
+        # Compare distance to each neighbouring boid to see if it is within the range of the sensor
+        for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
+            if dtn &gt;= self.filter_distance:
+                continue
+
+            # if the of the neighbouring boid is within range
+            # check if any neighbours are within the sensors detection arc
+            neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180
+            sensor_angle = self.sensorConfig[sensor][2]
+            if (sensor_angle - half_detection_angle) &lt; neighbor_angle &lt; (sensor_angle + half_detection_angle):
+
+                # If there is a neighbour within the detection arc, test if it is the same disstance as the sensor reading
+                # Return the filter distance if we have detected a neighbour
+                # A filter distance measurement results in no impact to heading adjustment
+                if (measurement - Cons.DISTANCE_UNCERTAINTY) &lt; dtn &lt; (measurement + Cons.DISTANCE_UNCERTAINTY):
+                    measurement = self.filter_distance
+
+        return measurement
+
+    def calculate_sensor_weight(self, d):
+        &#34;&#34;&#34;
+        Calculates the weight of a sensor reading based on its distance to the obstacle.
+        Measurements are pre-adjusted to the filter distance by other functions prior to calculating their weight.
+        A measurement equal to or greater than filter distance will result in zero.
+
+        Parameters
+        ----------
+        d : float
+            The distance to the obstacle.
+
+        Returns
+        -------
+        float
+            The calculated weight for the sensor reading.
+        &#34;&#34;&#34;
+        if d &gt; self.filter_distance:
+            return 0
+        else:
+            return min(
+                (((self.filter_distance - d) / (self.filter_distance - self.buffer_zone)) ** self.detection_exponent),
+                1)
+
+    def update_sensor_memory(self):
+        &#34;&#34;&#34;
+        Updates the sensor array distance readings and maintains sensor memory.
+
+        Updates memory queues for two sensors, each sampled in sequence, and stores
+        weighted values of recent sensor readings.
+
+        Returns
+        -------
+        None
+        &#34;&#34;&#34;
+        current_sensor_a = self.sensor_keys[self.current_sensor_index % 5]
+        current_sensor_b = self.sensor_keys[(self.current_sensor_index + 2) % 5]
+        self.current_sensor_index = (self.current_sensor_index + 1) % 5
+
+        current_reading_a = self.distance(current_sensor_a)
+        current_reading_a = self.obstacle_or_neighbour(current_sensor_a, current_reading_a)
+        current_reading_weight_a = self.calculate_sensor_weight(current_reading_a)
+        self.sensor_memory[current_sensor_a].appendleft(current_reading_weight_a)
+        self.sensor_memory[current_sensor_a].pop()
+
+        current_reading_b = self.distance(current_sensor_b)
+        current_reading_b = self.obstacle_or_neighbour(current_sensor_b, current_reading_b)
+        current_reading_weight_b = self.calculate_sensor_weight(current_reading_b)
+        self.sensor_memory[current_sensor_b].appendleft(current_reading_weight_b)
+        self.sensor_memory[current_sensor_b].pop()
+
+    def get_sensor_weights(self):
+        &#34;&#34;&#34;
+        Retrieves the most recent non-zero weight from each sensor&#39;s memory.
+
+        For each sensor, checks the most recent memory for non-zero values, scaled inversely
+        to the age of the reading.
+
+        Returns
+        -------
+        dict
+            Dictionary of sensor weights.
+        &#34;&#34;&#34;
+        sensor_weights = {key: 0 for key in self.sensorConfig.keys()}
+        for sensor in self.sensorConfig.keys():
+            N = len(self.sensor_memory[sensor])
+            for n in range(N):
+                weight = self.sensor_memory[sensor][n]
+                if weight &gt; 0:
+                    sensor_weights[sensor] = weight * (1 - ((n / N) ** 4))
+                    break
+        return sensor_weights
+
+    def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+        &#34;&#34;&#34;
+        Calculates the heading adjustment based on sensor data and boid movement dynamics.
+        This is the function called externally in boid.py.
+
+        The sensor readings are updated, and weights are calculated. Based on these sensor
+        weights, a heading adjustment is determined by combining the impacts from all sensors.
+
+        Parameters
+        ----------
+        position : tuple
+            The current position of the boid (x, y).
+        heading : float
+            The current heading of the boid in radians.
+        velocity : tuple
+            The current velocity of the boid (vx, vy).
+        neighbour_positions : list
+            A list of neighboring boid positions.
+
+        Returns
+        -------
+        tuple
+            A tuple containing the heading adjustment and the speed adjustment.
+        &#34;&#34;&#34;
+        self.position = position
+        self.heading = heading
+        self.velocity = velocity
+        self.neighbour_positions = neighbour_positions
+
+        self.update_sensor_memory()
+
+        weights = self.get_sensor_weights()
+
+        max_sensor, max_weight = max(weights.items(), key=lambda item: item[1])
+
+        if weights[&#34;RR&#34;] + weights[&#34;CR&#34;] &gt; weights[&#34;LL&#34;] + weights[&#34;CL&#34;]:
+            self.sensor_heading_impact[&#34;C&#34;] = self.sensor_heading_impact[&#34;C&#34;] * -1
+
+        # Calculate the relative heading adjustment
+        heading_adjustment = sum(self.sensor_heading_impact[sensor] * weight for sensor, weight in weights.items())
+
+        # Convert the relative heading adustment into a vector force for the boid algorithm
+        mag = math.sqrt(velocity[0] ** 2 + velocity[1] ** 2)
+        hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
+        new_hdg = math.radians((hdg + heading_adjustment) % 360)
+        obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
+
+        return obstacle_avoidance_force, max_weight</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY"><code class="flex name class">
+<span>class <span class="ident">HCSR04_ARRAY</span></span>
+</code></dt>
+<dd>
+<div class="desc"><p>A class to manage an array of 5 HCSR04 ultrasonic sensors.</p>
+<h2 id="attributes">Attributes</h2>
+<dl>
+<dt><strong><code>detection_exponent</code></strong> :&ensp;<code>int</code></dt>
+<dd>Tunable Constant - The exponent used in the weight calculation for distance.</dd>
+<dt><strong><code>buffer_zone</code></strong> :&ensp;<code>int</code></dt>
+<dd>Tunable Constant - The buffer zone distance within which full weight is applied.</dd>
+<dt><strong><code>filter_distance</code></strong> :&ensp;<code>int</code></dt>
+<dd>Tunable Constant - The maximum distance for filtering outliers in measurements. Recommend no greater than 150cm.
+Higher values will degrade system performance</dd>
+<dt><strong><code>speed_of_sound_cm_s</code></strong> :&ensp;<code>float</code></dt>
+<dd>Fixed Constant - Speed of sound in cm/s, used to calculate distance from time measurements.</dd>
+<dt><strong><code>sensor_memory_size</code></strong> :&ensp;<code>int</code></dt>
+<dd>Tunable Constant - Size of the deque memory for each sensor to store recent sensor readings. Recommend 2-5.
+Larger values way degrade system performance, lower values may cause collisions.</dd>
+<dt><strong><code>position</code></strong> :&ensp;<code>tuple</code> or <code>None</code></dt>
+<dd>The current position of the boid (x, y), initialized as None.</dd>
+<dt><strong><code>heading</code></strong> :&ensp;<code>float</code> or <code>None</code></dt>
+<dd>The current heading of the boid in radians, initialized as None.</dd>
+<dt><strong><code>velocity</code></strong> :&ensp;<code>tuple</code> or <code>None</code></dt>
+<dd>The current velocity of the boid (vx, vy), initialized as None.</dd>
+<dt><strong><code>neighbour_positions</code></strong> :&ensp;<code>list</code> or <code>None</code></dt>
+<dd>A list of neighboring boid positions, initialized as None.</dd>
+<dt><strong><code>sensorConfig</code></strong> :&ensp;<code>dict</code></dt>
+<dd>Constant - Hard Coded - Configuration of the sensors, including GPIO pins and angles.</dd>
+<dt><strong><code>sensor_keys</code></strong> :&ensp;<code>list</code></dt>
+<dd>Constant - Hard Coded - List of sensor identifiers (e.g., "RR", "CR", "C", "CL", "LL").</dd>
+<dt><strong><code>sensor_memory</code></strong> :&ensp;<code>dict</code></dt>
+<dd>Dictionary containing deque objects for each sensor to store recent sensor readings.</dd>
+<dt><strong><code>sensor_heading_impact</code></strong> :&ensp;<code>dict</code></dt>
+<dd>Constant - Hard Coded - Dictionary of heading impact values for each sensor, which influence the heading adjustment.</dd>
+<dt><strong><code>current_sensor_index</code></strong> :&ensp;<code>int</code></dt>
+<dd>Index to cycle through the sensors for reading distances.</dd>
+</dl>
+<h2 id="methods">Methods</h2>
+<p><strong>init</strong>(self):
+Initializes the sensor array with default parameters and sets up the GPIO pins.
+sensor_setup(self):
+Configures the GPIO pins for all sensors in the array.
+distance(self, sensor):
+Takes a measurement from a given sensor.
+obstacle_or_neighbour(self, sensor, measurement):
+Determines whether a given sensor measurement corresponds to an obstacle or a neighboring boid.
+calculate_sensor_weight(self, d):
+Calculates the dynamic weight for a sensor reading based on its distance measurement.
+update_sensor_memory(self):
+Updates the memory of sensor readings.
+get_sensor_weights(self):
+Retrieves the most recent weights for each sensor from memory.
+calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+Calculates the heading adjustment based on sensor data and boid movement dynamics.</p>
+<p>Initializes the HCSR04_ARRAY with the given detection parameters and sets up sensors.
+Tunable obstacle avoidance parameters are drawn from inputs_data.json, and handled with Constants.py</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">class HCSR04_ARRAY:
+    &#34;&#34;&#34;
+    A class to manage an array of 5 HCSR04 ultrasonic sensors.
+
+    Attributes
+    ----------
+    detection_exponent : int
+        Tunable Constant - The exponent used in the weight calculation for distance.
+    buffer_zone : int
+        Tunable Constant - The buffer zone distance within which full weight is applied.
+    filter_distance : int
+        Tunable Constant - The maximum distance for filtering outliers in measurements. Recommend no greater than 150cm.
+        Higher values will degrade system performance
+    speed_of_sound_cm_s : float
+        Fixed Constant - Speed of sound in cm/s, used to calculate distance from time measurements.
+    sensor_memory_size : int
+        Tunable Constant - Size of the deque memory for each sensor to store recent sensor readings. Recommend 2-5.
+        Larger values way degrade system performance, lower values may cause collisions.
+    position : tuple or None
+        The current position of the boid (x, y), initialized as None.
+    heading : float or None
+        The current heading of the boid in radians, initialized as None.
+    velocity : tuple or None
+        The current velocity of the boid (vx, vy), initialized as None.
+    neighbour_positions : list or None
+        A list of neighboring boid positions, initialized as None.
+    sensorConfig : dict
+        Constant - Hard Coded - Configuration of the sensors, including GPIO pins and angles.
+    sensor_keys : list
+        Constant - Hard Coded - List of sensor identifiers (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+    sensor_memory : dict
+        Dictionary containing deque objects for each sensor to store recent sensor readings.
+    sensor_heading_impact : dict
+        Constant - Hard Coded - Dictionary of heading impact values for each sensor, which influence the heading adjustment.
+    current_sensor_index : int
+        Index to cycle through the sensors for reading distances.
+
+    Methods
+    -------
+    __init__(self):
+        Initializes the sensor array with default parameters and sets up the GPIO pins.
+    sensor_setup(self):
+        Configures the GPIO pins for all sensors in the array.
+    distance(self, sensor):
+        Takes a measurement from a given sensor.
+    obstacle_or_neighbour(self, sensor, measurement):
+        Determines whether a given sensor measurement corresponds to an obstacle or a neighboring boid.
+    calculate_sensor_weight(self, d):
+        Calculates the dynamic weight for a sensor reading based on its distance measurement.
+    update_sensor_memory(self):
+        Updates the memory of sensor readings.
+    get_sensor_weights(self):
+        Retrieves the most recent weights for each sensor from memory.
+    calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+        Calculates the heading adjustment based on sensor data and boid movement dynamics.
+    &#34;&#34;&#34;
+
+    def __init__(self):
+        &#34;&#34;&#34;
+        Initializes the HCSR04_ARRAY with the given detection parameters and sets up sensors.
+        Tunable obstacle avoidance parameters are drawn from inputs_data.json, and handled with Constants.py
+        &#34;&#34;&#34;
+
+        # Tunable parameters and constants from inputs_data.json
+        self.detection_exponent = Cons.DETECTION_EXPONENT
+        self.buffer_zone = Cons.BUFFER_ZONE
+        self.filter_distance = Cons.FILTER_DISTANCE
+        self.speed_of_sound_cm_s = Cons.SPEED_OF_SOUND * 100  # cm/s
+        self.sensor_memory_size = Cons.SENSOR_MEMORY_SIZE
+
+        # Boid temporal information, updated at each time step with swarm data
+        self.position = None
+        self.heading = None
+        self.velocity = None
+        self.neighbour_positions = None
+
+        # Sensor configuration - hard coded data representing hardware configuration for each sensor
+        # [0] is trigger GPIO connection pin
+        # [1] is the echo GPIO connection pin
+        # [2] is the physical direction the sensor faces relative to robot heading
+        self.sensorConfig = {&#34;RR&#34;: (20, 21, 30),
+                             &#34;CR&#34;: (19, 26, 15),
+                             &#34;C&#34;: (5, 6, 0),
+                             &#34;CL&#34;: (23, 24, -15),
+                             &#34;LL&#34;: (17, 27, -30)}
+
+        self.sensor_keys = list(self.sensorConfig.keys())
+
+        # Sensor memory for past readings
+        self.sensor_memory = {key: deque([0] * self.sensor_memory_size) for key in self.sensorConfig.keys()}
+
+        # Sensor heading impact factors
+        self.sensor_heading_impact = {&#34;RR&#34;: +30,
+                                      &#34;CR&#34;: +60,
+                                      &#34;C&#34;: -90,
+                                      &#34;CL&#34;: -60,
+                                      &#34;LL&#34;: -30}
+
+        # Called once at initialisation to set all the sensor GPIO connections once
+        self.sensor_setup()
+
+        # This will increase by 1 at each time step
+        self.current_sensor_index = 0
+
+    def sensor_setup(self):
+        &#34;&#34;&#34;
+        Configures the GPIO pins for all sensors in the array.
+
+        Sets each trigger pin as GPIO.OUT and each echo pin as GPIO.IN.
+        &#34;&#34;&#34;
+        GPIO.setmode(GPIO.BCM)
+        for sensor in self.sensorConfig:
+            GPIO.setup(self.sensorConfig[sensor][0], GPIO.OUT)
+            GPIO.setup(self.sensorConfig[sensor][1], GPIO.IN)
+
+    def distance(self, sensor):
+        &#34;&#34;&#34;
+        Measures the distance to an obstacle for a given sensor.
+        Uses filter distance to set a maximum polling time before returning the filter distance.
+
+        Parameters
+        ----------
+        sensor : str
+            The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+
+        Returns
+        -------
+        float
+            The measured distance to the obstacle in centimeters.
+        &#34;&#34;&#34;
+        trigger = self.sensorConfig[sensor][0]
+        echo = self.sensorConfig[sensor][1]
+
+        # Filtering measurement distance
+        max_time = (2 * self.filter_distance) / self.speed_of_sound_cm_s
+
+        GPIO.output(trigger, True)
+        time.sleep(0.00001)
+        GPIO.output(trigger, False)
+
+        start_time = time.time()
+        timeout = start_time + max_time
+
+        while GPIO.input(echo) == 0 and time.time() &lt; timeout:
+            start_time = time.time()
+
+        # Will break out and return the filter distance if timeout is hit
+        if time.time() &gt;= timeout:
+            return self.filter_distance + 1
+
+        stop_time = time.time()
+        timeout = stop_time + max_time
+
+        while GPIO.input(echo) == 1 and time.time() &lt; timeout:
+            stop_time = time.time()
+
+        if time.time() &gt;= timeout:
+            return self.filter_distance + 1
+
+        time_elapsed = stop_time - start_time
+        distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
+        return distance
+
+    def obstacle_or_neighbour(self, sensor, measurement):
+        &#34;&#34;&#34;
+        Determines whether the measured object is an obstacle or a neighboring boid.
+        Will return the same measurement if there are no neighbouring boids where the obstacle has been detected.
+        Will return the maximum filter distance if the measurement has detected a neighbouring boid.
+
+        Parameters
+        ----------
+        sensor : str
+            The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+        measurement : float
+            The measured distance to the object.
+
+        Returns
+        -------
+        float
+            Measured Obstacle distance, or maximum filter distance if a neighbour is detected
+        &#34;&#34;&#34;
+
+        half_detection_angle = 0.5 * Cons.SENSOR_DETECTION_ANGLE
+        heading_deg = math.degrees(self.heading)
+
+        # Calculate relative angle and distance of neighbouring boids in the swarm
+        relative_positions = [(neighbor[0] - self.position[0], neighbor[1] - self.position[1]) for neighbor in
+                              self.neighbour_positions]
+        distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
+        angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+
+        # Compare distance to each neighbouring boid to see if it is within the range of the sensor
+        for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
+            if dtn &gt;= self.filter_distance:
+                continue
+
+            # if the of the neighbouring boid is within range
+            # check if any neighbours are within the sensors detection arc
+            neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180
+            sensor_angle = self.sensorConfig[sensor][2]
+            if (sensor_angle - half_detection_angle) &lt; neighbor_angle &lt; (sensor_angle + half_detection_angle):
+
+                # If there is a neighbour within the detection arc, test if it is the same disstance as the sensor reading
+                # Return the filter distance if we have detected a neighbour
+                # A filter distance measurement results in no impact to heading adjustment
+                if (measurement - Cons.DISTANCE_UNCERTAINTY) &lt; dtn &lt; (measurement + Cons.DISTANCE_UNCERTAINTY):
+                    measurement = self.filter_distance
+
+        return measurement
+
+    def calculate_sensor_weight(self, d):
+        &#34;&#34;&#34;
+        Calculates the weight of a sensor reading based on its distance to the obstacle.
+        Measurements are pre-adjusted to the filter distance by other functions prior to calculating their weight.
+        A measurement equal to or greater than filter distance will result in zero.
+
+        Parameters
+        ----------
+        d : float
+            The distance to the obstacle.
+
+        Returns
+        -------
+        float
+            The calculated weight for the sensor reading.
+        &#34;&#34;&#34;
+        if d &gt; self.filter_distance:
+            return 0
+        else:
+            return min(
+                (((self.filter_distance - d) / (self.filter_distance - self.buffer_zone)) ** self.detection_exponent),
+                1)
+
+    def update_sensor_memory(self):
+        &#34;&#34;&#34;
+        Updates the sensor array distance readings and maintains sensor memory.
+
+        Updates memory queues for two sensors, each sampled in sequence, and stores
+        weighted values of recent sensor readings.
+
+        Returns
+        -------
+        None
+        &#34;&#34;&#34;
+        current_sensor_a = self.sensor_keys[self.current_sensor_index % 5]
+        current_sensor_b = self.sensor_keys[(self.current_sensor_index + 2) % 5]
+        self.current_sensor_index = (self.current_sensor_index + 1) % 5
+
+        current_reading_a = self.distance(current_sensor_a)
+        current_reading_a = self.obstacle_or_neighbour(current_sensor_a, current_reading_a)
+        current_reading_weight_a = self.calculate_sensor_weight(current_reading_a)
+        self.sensor_memory[current_sensor_a].appendleft(current_reading_weight_a)
+        self.sensor_memory[current_sensor_a].pop()
+
+        current_reading_b = self.distance(current_sensor_b)
+        current_reading_b = self.obstacle_or_neighbour(current_sensor_b, current_reading_b)
+        current_reading_weight_b = self.calculate_sensor_weight(current_reading_b)
+        self.sensor_memory[current_sensor_b].appendleft(current_reading_weight_b)
+        self.sensor_memory[current_sensor_b].pop()
+
+    def get_sensor_weights(self):
+        &#34;&#34;&#34;
+        Retrieves the most recent non-zero weight from each sensor&#39;s memory.
+
+        For each sensor, checks the most recent memory for non-zero values, scaled inversely
+        to the age of the reading.
+
+        Returns
+        -------
+        dict
+            Dictionary of sensor weights.
+        &#34;&#34;&#34;
+        sensor_weights = {key: 0 for key in self.sensorConfig.keys()}
+        for sensor in self.sensorConfig.keys():
+            N = len(self.sensor_memory[sensor])
+            for n in range(N):
+                weight = self.sensor_memory[sensor][n]
+                if weight &gt; 0:
+                    sensor_weights[sensor] = weight * (1 - ((n / N) ** 4))
+                    break
+        return sensor_weights
+
+    def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+        &#34;&#34;&#34;
+        Calculates the heading adjustment based on sensor data and boid movement dynamics.
+        This is the function called externally in boid.py.
+
+        The sensor readings are updated, and weights are calculated. Based on these sensor
+        weights, a heading adjustment is determined by combining the impacts from all sensors.
+
+        Parameters
+        ----------
+        position : tuple
+            The current position of the boid (x, y).
+        heading : float
+            The current heading of the boid in radians.
+        velocity : tuple
+            The current velocity of the boid (vx, vy).
+        neighbour_positions : list
+            A list of neighboring boid positions.
+
+        Returns
+        -------
+        tuple
+            A tuple containing the heading adjustment and the speed adjustment.
+        &#34;&#34;&#34;
+        self.position = position
+        self.heading = heading
+        self.velocity = velocity
+        self.neighbour_positions = neighbour_positions
+
+        self.update_sensor_memory()
+
+        weights = self.get_sensor_weights()
+
+        max_sensor, max_weight = max(weights.items(), key=lambda item: item[1])
+
+        if weights[&#34;RR&#34;] + weights[&#34;CR&#34;] &gt; weights[&#34;LL&#34;] + weights[&#34;CL&#34;]:
+            self.sensor_heading_impact[&#34;C&#34;] = self.sensor_heading_impact[&#34;C&#34;] * -1
+
+        # Calculate the relative heading adjustment
+        heading_adjustment = sum(self.sensor_heading_impact[sensor] * weight for sensor, weight in weights.items())
+
+        # Convert the relative heading adustment into a vector force for the boid algorithm
+        mag = math.sqrt(velocity[0] ** 2 + velocity[1] ** 2)
+        hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
+        new_hdg = math.radians((hdg + heading_adjustment) % 360)
+        obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
+
+        return obstacle_avoidance_force, max_weight</code></pre>
+</details>
+<h3>Methods</h3>
+<dl>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.calculate_heading_adjustment"><code class="name flex">
+<span>def <span class="ident">calculate_heading_adjustment</span></span>(<span>self, position, heading, velocity, neighbour_positions)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Calculates the heading adjustment based on sensor data and boid movement dynamics.
+This is the function called externally in boid.py.</p>
+<p>The sensor readings are updated, and weights are calculated. Based on these sensor
+weights, a heading adjustment is determined by combining the impacts from all sensors.</p>
+<h2 id="parameters">Parameters</h2>
+<dl>
+<dt><strong><code>position</code></strong> :&ensp;<code>tuple</code></dt>
+<dd>The current position of the boid (x, y).</dd>
+<dt><strong><code>heading</code></strong> :&ensp;<code>float</code></dt>
+<dd>The current heading of the boid in radians.</dd>
+<dt><strong><code>velocity</code></strong> :&ensp;<code>tuple</code></dt>
+<dd>The current velocity of the boid (vx, vy).</dd>
+<dt><strong><code>neighbour_positions</code></strong> :&ensp;<code>list</code></dt>
+<dd>A list of neighboring boid positions.</dd>
+</dl>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>tuple</code></dt>
+<dd>A tuple containing the heading adjustment and the speed adjustment.</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def calculate_heading_adjustment(self, position, heading, velocity, neighbour_positions):
+    &#34;&#34;&#34;
+    Calculates the heading adjustment based on sensor data and boid movement dynamics.
+    This is the function called externally in boid.py.
+
+    The sensor readings are updated, and weights are calculated. Based on these sensor
+    weights, a heading adjustment is determined by combining the impacts from all sensors.
+
+    Parameters
+    ----------
+    position : tuple
+        The current position of the boid (x, y).
+    heading : float
+        The current heading of the boid in radians.
+    velocity : tuple
+        The current velocity of the boid (vx, vy).
+    neighbour_positions : list
+        A list of neighboring boid positions.
+
+    Returns
+    -------
+    tuple
+        A tuple containing the heading adjustment and the speed adjustment.
+    &#34;&#34;&#34;
+    self.position = position
+    self.heading = heading
+    self.velocity = velocity
+    self.neighbour_positions = neighbour_positions
+
+    self.update_sensor_memory()
+
+    weights = self.get_sensor_weights()
+
+    max_sensor, max_weight = max(weights.items(), key=lambda item: item[1])
+
+    if weights[&#34;RR&#34;] + weights[&#34;CR&#34;] &gt; weights[&#34;LL&#34;] + weights[&#34;CL&#34;]:
+        self.sensor_heading_impact[&#34;C&#34;] = self.sensor_heading_impact[&#34;C&#34;] * -1
+
+    # Calculate the relative heading adjustment
+    heading_adjustment = sum(self.sensor_heading_impact[sensor] * weight for sensor, weight in weights.items())
+
+    # Convert the relative heading adustment into a vector force for the boid algorithm
+    mag = math.sqrt(velocity[0] ** 2 + velocity[1] ** 2)
+    hdg = math.degrees(math.atan2(velocity[1], velocity[0]))
+    new_hdg = math.radians((hdg + heading_adjustment) % 360)
+    obstacle_avoidance_force = (mag * math.cos(new_hdg), mag * math.sin(new_hdg))
+
+    return obstacle_avoidance_force, max_weight</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.calculate_sensor_weight"><code class="name flex">
+<span>def <span class="ident">calculate_sensor_weight</span></span>(<span>self, d)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Calculates the weight of a sensor reading based on its distance to the obstacle.
+Measurements are pre-adjusted to the filter distance by other functions prior to calculating their weight.
+A measurement equal to or greater than filter distance will result in zero.</p>
+<h2 id="parameters">Parameters</h2>
+<dl>
+<dt><strong><code>d</code></strong> :&ensp;<code>float</code></dt>
+<dd>The distance to the obstacle.</dd>
+</dl>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>float</code></dt>
+<dd>The calculated weight for the sensor reading.</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def calculate_sensor_weight(self, d):
+    &#34;&#34;&#34;
+    Calculates the weight of a sensor reading based on its distance to the obstacle.
+    Measurements are pre-adjusted to the filter distance by other functions prior to calculating their weight.
+    A measurement equal to or greater than filter distance will result in zero.
+
+    Parameters
+    ----------
+    d : float
+        The distance to the obstacle.
+
+    Returns
+    -------
+    float
+        The calculated weight for the sensor reading.
+    &#34;&#34;&#34;
+    if d &gt; self.filter_distance:
+        return 0
+    else:
+        return min(
+            (((self.filter_distance - d) / (self.filter_distance - self.buffer_zone)) ** self.detection_exponent),
+            1)</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.distance"><code class="name flex">
+<span>def <span class="ident">distance</span></span>(<span>self, sensor)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Measures the distance to an obstacle for a given sensor.
+Uses filter distance to set a maximum polling time before returning the filter distance.</p>
+<h2 id="parameters">Parameters</h2>
+<dl>
+<dt><strong><code>sensor</code></strong> :&ensp;<code>str</code></dt>
+<dd>The identifier of the sensor (e.g., "RR", "CR", "C", "CL", "LL").</dd>
+</dl>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>float</code></dt>
+<dd>The measured distance to the obstacle in centimeters.</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def distance(self, sensor):
+    &#34;&#34;&#34;
+    Measures the distance to an obstacle for a given sensor.
+    Uses filter distance to set a maximum polling time before returning the filter distance.
+
+    Parameters
+    ----------
+    sensor : str
+        The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+
+    Returns
+    -------
+    float
+        The measured distance to the obstacle in centimeters.
+    &#34;&#34;&#34;
+    trigger = self.sensorConfig[sensor][0]
+    echo = self.sensorConfig[sensor][1]
+
+    # Filtering measurement distance
+    max_time = (2 * self.filter_distance) / self.speed_of_sound_cm_s
+
+    GPIO.output(trigger, True)
+    time.sleep(0.00001)
+    GPIO.output(trigger, False)
+
+    start_time = time.time()
+    timeout = start_time + max_time
+
+    while GPIO.input(echo) == 0 and time.time() &lt; timeout:
+        start_time = time.time()
+
+    # Will break out and return the filter distance if timeout is hit
+    if time.time() &gt;= timeout:
+        return self.filter_distance + 1
+
+    stop_time = time.time()
+    timeout = stop_time + max_time
+
+    while GPIO.input(echo) == 1 and time.time() &lt; timeout:
+        stop_time = time.time()
+
+    if time.time() &gt;= timeout:
+        return self.filter_distance + 1
+
+    time_elapsed = stop_time - start_time
+    distance = (time_elapsed * self.speed_of_sound_cm_s) / 2
+    return distance</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.get_sensor_weights"><code class="name flex">
+<span>def <span class="ident">get_sensor_weights</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Retrieves the most recent non-zero weight from each sensor's memory.</p>
+<p>For each sensor, checks the most recent memory for non-zero values, scaled inversely
+to the age of the reading.</p>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>dict</code></dt>
+<dd>Dictionary of sensor weights.</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def get_sensor_weights(self):
+    &#34;&#34;&#34;
+    Retrieves the most recent non-zero weight from each sensor&#39;s memory.
+
+    For each sensor, checks the most recent memory for non-zero values, scaled inversely
+    to the age of the reading.
+
+    Returns
+    -------
+    dict
+        Dictionary of sensor weights.
+    &#34;&#34;&#34;
+    sensor_weights = {key: 0 for key in self.sensorConfig.keys()}
+    for sensor in self.sensorConfig.keys():
+        N = len(self.sensor_memory[sensor])
+        for n in range(N):
+            weight = self.sensor_memory[sensor][n]
+            if weight &gt; 0:
+                sensor_weights[sensor] = weight * (1 - ((n / N) ** 4))
+                break
+    return sensor_weights</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.obstacle_or_neighbour"><code class="name flex">
+<span>def <span class="ident">obstacle_or_neighbour</span></span>(<span>self, sensor, measurement)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Determines whether the measured object is an obstacle or a neighboring boid.
+Will return the same measurement if there are no neighbouring boids where the obstacle has been detected.
+Will return the maximum filter distance if the measurement has detected a neighbouring boid.</p>
+<h2 id="parameters">Parameters</h2>
+<dl>
+<dt><strong><code>sensor</code></strong> :&ensp;<code>str</code></dt>
+<dd>The identifier of the sensor (e.g., "RR", "CR", "C", "CL", "LL").</dd>
+<dt><strong><code>measurement</code></strong> :&ensp;<code>float</code></dt>
+<dd>The measured distance to the object.</dd>
+</dl>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>float</code></dt>
+<dd>Measured Obstacle distance, or maximum filter distance if a neighbour is detected</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def obstacle_or_neighbour(self, sensor, measurement):
+    &#34;&#34;&#34;
+    Determines whether the measured object is an obstacle or a neighboring boid.
+    Will return the same measurement if there are no neighbouring boids where the obstacle has been detected.
+    Will return the maximum filter distance if the measurement has detected a neighbouring boid.
+
+    Parameters
+    ----------
+    sensor : str
+        The identifier of the sensor (e.g., &#34;RR&#34;, &#34;CR&#34;, &#34;C&#34;, &#34;CL&#34;, &#34;LL&#34;).
+    measurement : float
+        The measured distance to the object.
+
+    Returns
+    -------
+    float
+        Measured Obstacle distance, or maximum filter distance if a neighbour is detected
+    &#34;&#34;&#34;
+
+    half_detection_angle = 0.5 * Cons.SENSOR_DETECTION_ANGLE
+    heading_deg = math.degrees(self.heading)
+
+    # Calculate relative angle and distance of neighbouring boids in the swarm
+    relative_positions = [(neighbor[0] - self.position[0], neighbor[1] - self.position[1]) for neighbor in
+                          self.neighbour_positions]
+    distances_to_neighbors = [math.sqrt(rp[0] ** 2 + rp[1] ** 2) for rp in relative_positions]
+    angles_to_neighbors = [math.degrees(math.atan2(rp[1], rp[0])) for rp in relative_positions]
+
+    # Compare distance to each neighbouring boid to see if it is within the range of the sensor
+    for rp, dtn, atn in zip(relative_positions, distances_to_neighbors, angles_to_neighbors):
+        if dtn &gt;= self.filter_distance:
+            continue
+
+        # if the of the neighbouring boid is within range
+        # check if any neighbours are within the sensors detection arc
+        neighbor_angle = ((atn - heading_deg) + 180) % 360 - 180
+        sensor_angle = self.sensorConfig[sensor][2]
+        if (sensor_angle - half_detection_angle) &lt; neighbor_angle &lt; (sensor_angle + half_detection_angle):
+
+            # If there is a neighbour within the detection arc, test if it is the same disstance as the sensor reading
+            # Return the filter distance if we have detected a neighbour
+            # A filter distance measurement results in no impact to heading adjustment
+            if (measurement - Cons.DISTANCE_UNCERTAINTY) &lt; dtn &lt; (measurement + Cons.DISTANCE_UNCERTAINTY):
+                measurement = self.filter_distance
+
+    return measurement</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.sensor_setup"><code class="name flex">
+<span>def <span class="ident">sensor_setup</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Configures the GPIO pins for all sensors in the array.</p>
+<p>Sets each trigger pin as GPIO.OUT and each echo pin as GPIO.IN.</p></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def sensor_setup(self):
+    &#34;&#34;&#34;
+    Configures the GPIO pins for all sensors in the array.
+
+    Sets each trigger pin as GPIO.OUT and each echo pin as GPIO.IN.
+    &#34;&#34;&#34;
+    GPIO.setmode(GPIO.BCM)
+    for sensor in self.sensorConfig:
+        GPIO.setup(self.sensorConfig[sensor][0], GPIO.OUT)
+        GPIO.setup(self.sensorConfig[sensor][1], GPIO.IN)</code></pre>
+</details>
+</dd>
+<dt id="HCSR04_ARRAY.HCSR04_ARRAY.update_sensor_memory"><code class="name flex">
+<span>def <span class="ident">update_sensor_memory</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<div class="desc"><p>Updates the sensor array distance readings and maintains sensor memory.</p>
+<p>Updates memory queues for two sensors, each sampled in sequence, and stores
+weighted values of recent sensor readings.</p>
+<h2 id="returns">Returns</h2>
+<dl>
+<dt><code>None</code></dt>
+<dd>&nbsp;</dd>
+</dl></div>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+</summary>
+<pre><code class="python">def update_sensor_memory(self):
+    &#34;&#34;&#34;
+    Updates the sensor array distance readings and maintains sensor memory.
+
+    Updates memory queues for two sensors, each sampled in sequence, and stores
+    weighted values of recent sensor readings.
+
+    Returns
+    -------
+    None
+    &#34;&#34;&#34;
+    current_sensor_a = self.sensor_keys[self.current_sensor_index % 5]
+    current_sensor_b = self.sensor_keys[(self.current_sensor_index + 2) % 5]
+    self.current_sensor_index = (self.current_sensor_index + 1) % 5
+
+    current_reading_a = self.distance(current_sensor_a)
+    current_reading_a = self.obstacle_or_neighbour(current_sensor_a, current_reading_a)
+    current_reading_weight_a = self.calculate_sensor_weight(current_reading_a)
+    self.sensor_memory[current_sensor_a].appendleft(current_reading_weight_a)
+    self.sensor_memory[current_sensor_a].pop()
+
+    current_reading_b = self.distance(current_sensor_b)
+    current_reading_b = self.obstacle_or_neighbour(current_sensor_b, current_reading_b)
+    current_reading_weight_b = self.calculate_sensor_weight(current_reading_b)
+    self.sensor_memory[current_sensor_b].appendleft(current_reading_weight_b)
+    self.sensor_memory[current_sensor_b].pop()</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="HCSR04_ARRAY.HCSR04_ARRAY" href="#HCSR04_ARRAY.HCSR04_ARRAY">HCSR04_ARRAY</a></code></h4>
+<ul class="">
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.calculate_heading_adjustment" href="#HCSR04_ARRAY.HCSR04_ARRAY.calculate_heading_adjustment">calculate_heading_adjustment</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.calculate_sensor_weight" href="#HCSR04_ARRAY.HCSR04_ARRAY.calculate_sensor_weight">calculate_sensor_weight</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.distance" href="#HCSR04_ARRAY.HCSR04_ARRAY.distance">distance</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.get_sensor_weights" href="#HCSR04_ARRAY.HCSR04_ARRAY.get_sensor_weights">get_sensor_weights</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.obstacle_or_neighbour" href="#HCSR04_ARRAY.HCSR04_ARRAY.obstacle_or_neighbour">obstacle_or_neighbour</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.sensor_setup" href="#HCSR04_ARRAY.HCSR04_ARRAY.sensor_setup">sensor_setup</a></code></li>
+<li><code><a title="HCSR04_ARRAY.HCSR04_ARRAY.update_sensor_memory" href="#HCSR04_ARRAY.HCSR04_ARRAY.update_sensor_memory">update_sensor_memory</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc" title="pdoc: Python API documentation generator"><cite>pdoc</cite> 0.10.0</a>.</p>
+</footer>
+</body>
+</html>
